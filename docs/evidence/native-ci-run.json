@@ -1,0 +1,38 @@
+{
+  "runID": 49589587820,
+  "url": "https://github.com/rigamortus/swisscom-technical-interview/actions/runs/49589587820",
+  "sourceRevision": "362b4ffb948b1fc1ffc4ee06617c1d4450ecb9f4",
+  "conclusion": "failure",
+  "gateImplementation": "native Gitleaks and Trivy exit codes",
+  "customPythonGatePresent": false,
+  "validation": "passed",
+  "allImageBuildsSucceeded": true,
+  "allImageSecretScansSucceeded": true,
+  "allNativeSbomsGenerated": true,
+  "failedSteps": [
+    {
+      "job": "Build and scan (shortener)",
+      "step": "Check image vulnerabilities (native Trivy gate)"
+    },
+    {
+      "job": "Source security gate",
+      "step": "Scan source secrets (native Gitleaks gate)"
+    },
+    {
+      "job": "Source security gate",
+      "step": "Check deployment configuration (native Trivy gate)"
+    },
+    {
+      "job": "Build and scan (redirect)",
+      "step": "Check image vulnerabilities (native Trivy gate)"
+    },
+    {
+      "job": "Build and scan (statistics)",
+      "step": "Check image vulnerabilities (native Trivy gate)"
+    }
+  ],
+  "unexpectedFinalExecutionFailures": [],
+  "publication": "skipped",
+  "initialShortenerAttempt": "Maven Central HTTP 429 downloading the wrapper; shortener-only retry built and scanned successfully",
+  "applicationFilesModified": false
+}
