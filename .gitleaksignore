@@ -1,0 +1,10 @@
+# Only original sample credentials from the intake commit; never live values.
+# Review/remove by 2027-01-14. Gitleaks fingerprint expiry is reviewed manually.
+# See docs/security-exceptions.md. New commits do not match these fingerprints.
+0c0465369854f0d13512c5415e2c76439132034d:docker-compose.yml:configuration-credential-literal:7
+0c0465369854f0d13512c5415e2c76439132034d:docker-compose.yml:configuration-credential-literal:47
+0c0465369854f0d13512c5415e2c76439132034d:docker-compose.yml:configuration-credential-literal:61
+0c0465369854f0d13512c5415e2c76439132034d:statistics-service-main/Dockerfile:configuration-credential-literal:6
+0c0465369854f0d13512c5415e2c76439132034d:statistics-service-main/src/main/resources/application.properties:spring-credential-fallback:3
+0c0465369854f0d13512c5415e2c76439132034d:shortener-service-main/src/main/resources/application.properties:spring-credential-fallback:3
+0c0465369854f0d13512c5415e2c76439132034d:shortener-service-main/src/main/resources/application.properties:spring-credential-fallback:7
