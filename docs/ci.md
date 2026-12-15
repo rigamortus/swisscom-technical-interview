@@ -49,3 +49,18 @@ python3 scripts/security-gate.py --scope source \
 Full local image checks additionally require Java 17/Maven-wrapper access and Docker; they use the same [build script](../scripts/build-scan-image.sh). GitHub Actions supplies Java through its pinned setup action. Reports appear as run artifacts, with seven-day retention; approved image transfers use one-day retention and release records 30 days. Run history is under the repository's Actions tab.
 
 Live run results and any remaining blockers will be recorded after the first execution. No green pipeline, successful image publication, or release exception is claimed before that verification.
+
+## GitHub authorization prerequisite
+
+The initial workflow push was rejected because the active OAuth login had repository scope but lacked `workflow`, which GitHub requires to add or change an Actions workflow. The existing SSH key authenticated as a different account (`much-davidakalugo`) and could not write to the `rigamortus` repository. The repository origin is therefore HTTPS with the active `rigamortus` GitHub CLI credentials.
+
+Complete this once in a normal terminal before publishing the workflow:
+
+```bash
+gh auth status
+gh auth refresh -h github.com -s workflow
+```
+
+Authorize the `rigamortus` account. This is GitHub permission for the workflow file, separate from the assistant's shell approval setting. It does not create an image-release exception. The CI commit is prepared locally; GitHub Actions execution cannot be claimed until publication succeeds.
+
+The first local image scan downloaded the Java index database but exceeded Trivy's default five-minute analysis timeout before completing. Image scans now use an explicit 15-minute timeout inside the 35-minute CI job budget. Failed or incomplete scans produce no release approval; subsequent checks reuse the cached index.
