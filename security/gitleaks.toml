@@ -1,0 +1,16 @@
+[extend]
+useDefault = true
+
+# The default rules may miss arbitrary database/OIDC credentials. These add
+# detection for literals and Spring fallback values; no baseline is excluded.
+[[rules]]
+id = "spring-credential-fallback"
+description = "Credential default embedded in Spring configuration"
+regex = '''(?i)(?:password|client-secret|secret)[ \t]*[:=][ \t]*["']?\$\{[^:\r\n}]+:([^}\r\n]+)\}'''
+secretGroup = 1
+
+[[rules]]
+id = "configuration-credential-literal"
+description = "Credential literal in deployment or application configuration"
+regex = '''(?im)^[ \t]*(?:ENV[ \t]+)?(?:[A-Z_]*(?:PASSWORD|SECRET)|[a-z][a-z0-9_.-]*(?:password|client-secret)|secret)[ \t]*[:=][ \t]*["']?([A-Za-z0-9][A-Za-z0-9!_+./=-]{3,})'''
+secretGroup = 1

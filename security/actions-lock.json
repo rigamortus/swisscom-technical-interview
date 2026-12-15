@@ -1,0 +1,22 @@
+{
+  "checkout": {
+    "repository": "actions/checkout",
+    "version": "v7.0.1",
+    "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1"
+  },
+  "setup-java": {
+    "repository": "actions/setup-java",
+    "version": "v6.3.0",
+    "sha": "d1374f8ac74474200d16ef8ecee22c7ae7a51880"
+  },
+  "upload-artifact": {
+    "repository": "actions/upload-artifact",
+    "version": "v7.0.2",
+    "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+  },
+  "download-artifact": {
+    "repository": "actions/download-artifact",
+    "version": "v8.0.2",
+    "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333"
+  }
+}

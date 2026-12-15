@@ -1,0 +1,189 @@
+openapi: 3.0.0
+info:
+  version: '1.0.0'
+  title: 'URL Shortener Microservice'
+  description: |
+    A simple URL shortener microservice.
+
+    The `/admin` endpoints require a browser session obtained through the OAuth2 login flow
+    against Keycloak (`GET /oauth2/authorization/robb`). Unauthenticated requests are redirected
+    to the login page. Links are owned by the Keycloak user that created them.
+
+servers:
+  - url: http://localhost:8080
+
+paths:
+  /retrieve/{id}:
+    get:
+      operationId: retrieveURL
+      summary: Retrieve the original URL
+      description: Fetches the original URL associated with the given short ID and returns it. Used by the redirect service.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The shortened URL's unique identifier.
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: The original URL.
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: "https://example.com"
+        '404':
+          description: Short URL not found.
+        '500':
+          description: Internal server error.
+
+  /admin:
+    get:
+      operationId: listShortenedUrls
+      summary: List the caller's shortened URLs
+      description: Retrieve all shortened URLs owned by the authenticated user.
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Successful retrieval of the user's shortened URLs.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ShortenedLink'
+        '302':
+          description: Not authenticated, redirect to login.
+        '500':
+          description: Internal server error.
+
+    post:
+      operationId: createShortenedUrls
+      summary: Create a new shortened URL
+      description: Save a new shortened URL owned by the authenticated user.
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShortenedLinkCreate'
+      responses:
+        '201':
+          description: Successfully created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShortenedLink'
+        '400':
+          description: Malformed URL.
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: "Provided URL is malformed"
+        '302':
+          description: Not authenticated, redirect to login.
+        '500':
+          description: Internal server error.
+
+    put:
+      operationId: updateShortenedUrls
+      summary: Update a shortened URL
+      description: Change the target URL of an existing shortened URL owned by the authenticated user.
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShortenedLinkUpdate'
+      responses:
+        '204':
+          description: Successfully updated.
+        '302':
+          description: Not authenticated, redirect to login.
+        '403':
+          description: The link is owned by another user.
+        '404':
+          description: Short URL not found.
+        '500':
+          description: Internal server error.
+
+  /admin/{id}:
+    delete:
+      operationId: deleteShortenedUrls
+      summary: Delete a shortened URL
+      description: Delete an existing shortened URL owned by the authenticated user.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The shortened URL's unique identifier.
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '204':
+          description: Successfully deleted.
+        '302':
+          description: Not authenticated, redirect to login.
+        '403':
+          description: The link is owned by another user.
+        '404':
+          description: Short URL not found.
+        '500':
+          description: Internal server error.
+
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: JSESSIONID
+      description: Session cookie set after completing the OAuth2 login flow with Keycloak.
+
+  schemas:
+    ShortenedLink:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: The shortened URL's unique identifier.
+        url:
+          type: string
+          format: uri
+          description: The original URL that the shortened URL points to.
+        keycloakUserId:
+          type: string
+          description: Username of the owner.
+
+    ShortenedLinkCreate:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+          format: uri
+          description: The original URL to be shortened.
+
+    ShortenedLinkUpdate:
+      type: object
+      required: [id, url]
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: The shortened URL's unique identifier.
+        url:
+          type: string
+          format: uri
+          description: The new target URL.

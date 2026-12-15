@@ -1,0 +1,165 @@
+name: CI
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate platform and release controls
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash scripts/install-ci-tools.sh actionlint
+      - name: Validate workflow, scripts, manifests, and gate logic
+        run: |
+          .tools/bin/actionlint
+          for script in scripts/*.sh; do bash -n "$script"; done
+          python3 -m unittest discover -s tests -v
+          kubectl kustomize platform/core > /tmp/platform.yaml
+          kubectl kustomize clusters/assessment > /tmp/cluster.yaml
+
+  source-security:
+    name: Source security gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    outputs:
+      scanned: ${{ steps.scanned.outputs.complete }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: bash scripts/install-ci-tools.sh gitleaks trivy
+      - name: Scan complete Git history and current deployment configuration
+        run: bash scripts/scan-source.sh
+      - id: scanned
+        run: echo 'complete=true' >> "$GITHUB_OUTPUT"
+      - name: Evaluate source gate
+        run: |
+          python3 scripts/security-gate.py --scope source \
+            --output ci-artifacts/source/gate.json \
+            ci-artifacts/source/secrets.json ci-artifacts/source/configuration.json
+      - name: Retain sanitized source evidence even when the gate blocks
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: source-security
+          path: ci-artifacts/source/
+          if-no-files-found: warn
+          retention-days: 7
+
+  build-scan:
+    name: Build and scan (${{ matrix.service }})
+    needs: [validate, source-security]
+    # Expected source findings must not prevent image analysis. Scanner operational
+    # failures do prevent builds; publication still requires every gate to pass.
+    if: ${{ always() && needs.validate.result == 'success' && needs.source-security.outputs.scanned == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [shortener, statistics, redirect]
+    env:
+      SERVICE: ${{ matrix.service }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: matrix.service != 'redirect'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: bash scripts/install-ci-tools.sh trivy
+      - name: Run supplied tests, build unchanged Dockerfile, scan exact image and produce SBOM
+        run: bash scripts/build-scan-image.sh "$SERVICE"
+      - name: Evaluate image gate
+        run: |
+          python3 scripts/security-gate.py --scope "image:$SERVICE" \
+            --output "ci-artifacts/$SERVICE/gate.json" "ci-artifacts/$SERVICE/image.json"
+      - name: Retain sanitized scan evidence and SBOM
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evidence-${{ matrix.service }}
+          path: ci-artifacts/${{ matrix.service }}/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Save the already scanned image only after source and image gates pass
+        if: ${{ success() && needs.source-security.result == 'success' }}
+        run: docker save "assessment-ci/$SERVICE:check" -o /tmp/image.tar
+      - name: Transfer approved image to the isolated publishing job
+        if: ${{ success() && needs.source-security.result == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: approved-image-${{ matrix.service }}
+          path: /tmp/image.tar
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: Publish approved images (${{ matrix.service }})
+    needs: [validate, source-security, build-scan]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [shortener, statistics, redirect]
+    env:
+      SERVICE: ${{ matrix.service }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: approved-image-${{ matrix.service }}
+          path: /tmp/approved-image
+      - name: Publish exact approved image and record immutable registry digest
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUBLISH_ACTOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          image_owner=${GITHUB_REPOSITORY_OWNER,,}
+          image="ghcr.io/$image_owner/swisscom-technical-interview-$SERVICE:ci-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          docker load -i /tmp/approved-image/image.tar
+          docker tag "assessment-ci/$SERVICE:check" "$image"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$PUBLISH_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io >/dev/null 2>&1' EXIT
+          docker push "$image"
+          mkdir -p release
+          docker image inspect "$image" --format '{{json .RepoDigests}}' > release/digests.json
+          export RELEASE_IMAGE="$image"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          image=os.environ['RELEASE_IMAGE']
+          digests=json.loads(Path('release/digests.json').read_text())
+          digest=next(d for d in digests if d.startswith(image.rsplit(':',1)[0]+'@sha256:'))
+          record={'service':os.environ['SERVICE'],'sourceRevision':os.environ['GITHUB_SHA'],
+                  'image':digest,'buildRun':os.environ['GITHUB_RUN_ID'],'runAttempt':os.environ['GITHUB_RUN_ATTEMPT']}
+          Path('release/'+os.environ['SERVICE']+'.json').write_text(json.dumps(record,indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-${{ matrix.service }}
+          path: release/${{ matrix.service }}.json
+          if-no-files-found: error
+          retention-days: 30

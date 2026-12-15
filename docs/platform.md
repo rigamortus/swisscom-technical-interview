@@ -46,7 +46,7 @@ Rerun the start script when recreating or reconfiguring the profile; it includes
 - Foundation reconciliation: [platform-core.yaml](../clusters/assessment/platform-core.yaml) applies [platform/core](../platform/core/kustomization.yaml) and waits for readiness.
 - Flux has cluster administration capability to reconcile its own components and the foundation. This is a trusted single-operator demo, not a hardened multi-tenant control plane. Restrict its repository changes and bootstrap access; production needs a deliberate RBAC/ownership model.
 
-The initial GitOps upload contains platform scripts/manifests and assessment documentation only. Supplied application files remain local until the artifact-intake/security-gate work defines their publication and scanning treatment. No `.env` files, tool binaries, Maven caches, deployment credentials, or raw build logs belong in Git. Documentation source references resolve in the working directory; corresponding application paths will appear in the remote repository only after that intake step.
+The initial GitOps upload contains platform scripts/manifests and assessment documentation only. The subsequent CI intake adds the unchanged supplied application files under the documented security-gate policy; see [CI controls](ci.md). No `.env` files, tool binaries, Maven caches, deployment credentials, or raw build logs belong in Git. The initial platform-only commit did not include application paths; the CI intake makes those documentation references available remotely.
 
 ## Foundation controls
 

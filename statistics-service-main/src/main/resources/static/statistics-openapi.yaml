@@ -1,0 +1,33 @@
+openapi: 3.0.0
+info:
+  version: '1.0.0'
+  title: 'URL Statistics Microservice'
+  description: Hit counters for shortened URLs. Counters are updated from redirect events consumed from the Kafka topic `statistics`.
+servers:
+  - url: http://localhost:8082
+paths:
+  /statistics/{id}:
+    get:
+      operationId: getStatisticsOfLink
+      summary: Retrieve the hit count of a shortened URL
+      description: Returns how many times the shortened URL with the given ID has been followed through the redirect service.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The shortened URL's unique identifier.
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Number of hits.
+          content:
+            application/json:
+              schema:
+                type: integer
+                example: 42
+        '404':
+          description: No hits recorded for this ID.
+        '500':
+          description: Internal server error.
