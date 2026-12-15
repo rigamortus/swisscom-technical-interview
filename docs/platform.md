@@ -87,4 +87,4 @@ The first live policy test passed all eight ingress/egress assertions; see [poli
 - `flux check` passed for all three installed controllers and their CRDs.
 - The current kubectl context is still `minikube`; the original cluster retains only its system workloads. Application files remain unchanged.
 
-This completes the foundation checkpoint, not the full deployment. No Helm chart releases or application workloads have been installed. CI gates and first image publication have since passed; see [CI verification](ci.md#first-verified-publication). Application Helm configuration, Traefik/Gateway routing, monitoring, and recovery exercises remain pending.
+This completes the foundation checkpoint, not the full deployment. No Helm chart releases or application workloads have been installed. CI gates and first image publication have since passed; see [CI verification](ci.md#first-verified-publication). The [application Helm deployment](application.md) has also been verified. Traefik/Gateway routing, monitoring, and recovery exercises remain pending.

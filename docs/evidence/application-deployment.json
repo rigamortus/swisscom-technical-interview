@@ -1,0 +1,363 @@
+{
+  "date": "2026-12-15",
+  "cluster": "swisscom-assessment",
+  "namespace": "robb-quokka-prod",
+  "gitRevision": "main@sha1:15a54d1ff0456f110a12189cd4222ca9a688a483",
+  "helmReleaseReady": true,
+  "fluxKustomizationReady": true,
+  "helmHistoryLatest": {
+    "action": "upgrade",
+    "apiVersion": "v2",
+    "appVersion": "57632e0",
+    "chartName": "shortener",
+    "chartVersion": "0.1.0+15a54d1ff045",
+    "configDigest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "digest": "sha256:6b77a5203bac4494d7008fad1c85deb20d0f92c3ceacefcd764ec7f7cb57f835",
+    "firstDeployed": "2026-12-15T22:36:13Z",
+    "lastDeployed": "2026-12-15T22:44:28Z",
+    "name": "url-shortener",
+    "namespace": "robb-quokka-prod",
+    "status": "deployed",
+    "version": 4
+  },
+  "workloads": [
+    {
+      "name": "kafka",
+      "pod": "kafka-0",
+      "ready": true,
+      "runAsUser": 1000,
+      "serviceAccountTokenMounted": false,
+      "readOnlyRootFilesystem": true,
+      "images": [
+        "apache/kafka:4.4.0@sha256:833b867a9585a141da455dc2b57431c65cbccb27f11c91f694444cca9f777e0f"
+      ],
+      "restartCount": 0
+    },
+    {
+      "name": "keycloak",
+      "pod": "keycloak-c9fdf9f66-l6qn2",
+      "ready": true,
+      "runAsUser": 1000,
+      "serviceAccountTokenMounted": false,
+      "readOnlyRootFilesystem": true,
+      "images": [
+        "quay.io/keycloak/keycloak:26.8.3@sha256:d4b6ba7b426d96b94d4b47d631d6eaa435c86a4857785491522aec92c51bc222"
+      ],
+      "restartCount": 0
+    },
+    {
+      "name": "postgres",
+      "pod": "postgres-0",
+      "ready": true,
+      "runAsUser": 70,
+      "serviceAccountTokenMounted": false,
+      "readOnlyRootFilesystem": true,
+      "images": [
+        "postgres:15.20-alpine@sha256:d8b7ec839863b06e7767043b78fe457abac4a467d515669f33db72fa6a232f0d"
+      ],
+      "restartCount": 0
+    },
+    {
+      "name": "redirect",
+      "pod": "redirect-6bd898dbc8-l8xw5",
+      "ready": true,
+      "runAsUser": 10001,
+      "serviceAccountTokenMounted": false,
+      "readOnlyRootFilesystem": true,
+      "images": [
+        "ghcr.io/rigamortus/swisscom-technical-interview-redirect@sha256:ccbabe004dd3be879d0f9a6c7aeafb45933b75a013faf0ab06c36e329da05ec8"
+      ],
+      "restartCount": 0
+    },
+    {
+      "name": "redis",
+      "pod": "redis-b76d9bc48-5fctx",
+      "ready": true,
+      "runAsUser": 10001,
+      "serviceAccountTokenMounted": false,
+      "readOnlyRootFilesystem": true,
+      "images": [
+        "redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe"
+      ],
+      "restartCount": 0
+    },
+    {
+      "name": "shortener",
+      "pod": "shortener-c8f59df84-fcbvd",
+      "ready": true,
+      "runAsUser": 10001,
+      "serviceAccountTokenMounted": false,
+      "readOnlyRootFilesystem": true,
+      "images": [
+        "ghcr.io/rigamortus/swisscom-technical-interview-shortener@sha256:b427d4f3bf75e68e70aa5a608ca2794000d2ec650e4653264c0a4861d560a244"
+      ],
+      "restartCount": 0
+    },
+    {
+      "name": "statistics",
+      "pod": "statistics-78674b44cd-4zzj7",
+      "ready": true,
+      "runAsUser": 10001,
+      "serviceAccountTokenMounted": false,
+      "readOnlyRootFilesystem": true,
+      "images": [
+        "ghcr.io/rigamortus/swisscom-technical-interview-statistics@sha256:2644d2c7049ae0a8592b6b075e9cbfde99530a55a6c61040ecc84d5e8f005571"
+      ],
+      "restartCount": 0
+    }
+  ],
+  "persistentVolumes": [
+    {
+      "name": "kafka-data",
+      "phase": "Bound",
+      "volume": "pvc-2cd483c0-da40-4bba-b793-5bef436e446f",
+      "capacity": {
+        "storage": "1Gi"
+      }
+    },
+    {
+      "name": "postgres-data",
+      "phase": "Bound",
+      "volume": "pvc-0f72c6a3-5f93-4278-8a63-bdcd7443afff",
+      "capacity": {
+        "storage": "2Gi"
+      }
+    }
+  ],
+  "initialVolumesRetainedAfterRetries": true,
+  "services": [
+    {
+      "name": "kafka",
+      "type": "ClusterIP",
+      "ports": [
+        9092,
+        9093
+      ]
+    },
+    {
+      "name": "keycloak",
+      "type": "ClusterIP",
+      "ports": [
+        8080
+      ]
+    },
+    {
+      "name": "postgres",
+      "type": "ClusterIP",
+      "ports": [
+        5432
+      ]
+    },
+    {
+      "name": "redirect",
+      "type": "ClusterIP",
+      "ports": [
+        8081
+      ]
+    },
+    {
+      "name": "redis",
+      "type": "ClusterIP",
+      "ports": [
+        6379
+      ]
+    },
+    {
+      "name": "shortener",
+      "type": "ClusterIP",
+      "ports": [
+        8080
+      ]
+    },
+    {
+      "name": "statistics",
+      "type": "ClusterIP",
+      "ports": [
+        8080
+      ]
+    }
+  ],
+  "networkPolicyCount": 24,
+  "networkChecks": {
+    "redirectToShortenerAllowed": true,
+    "redirectToStatisticsBlocked": true,
+    "untrustedPodToShortenerBlocked": true,
+    "clusterDnsAllowed": true,
+    "probePodRemoved": true
+  },
+  "databaseChecks": {
+    "threeSeparateDatabases": true,
+    "threeRolesAreNonSuperuserAndCannotCreateDatabasesOrRoles": true,
+    "shortenerCredentialCanConnectToOwnDatabase": true,
+    "shortenerCredentialCannotConnectToStatisticsDatabase": true
+  },
+  "functionalChecks": [
+    {
+      "check": "unauthenticated admin redirects to login",
+      "passed": true,
+      "status": 302
+    },
+    {
+      "check": "demo login page",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "check": "demo OIDC login and callback",
+      "passed": true,
+      "status": 200,
+      "final_path": "/admin"
+    },
+    {
+      "check": "demo initial empty list",
+      "passed": true
+    },
+    {
+      "check": "demo2 login page",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "check": "demo2 OIDC login and callback",
+      "passed": true,
+      "status": 200,
+      "final_path": "/admin"
+    },
+    {
+      "check": "demo2 initial empty list",
+      "passed": true
+    },
+    {
+      "check": "owner creates link",
+      "passed": true,
+      "status": 201
+    },
+    {
+      "check": "owner lists own link",
+      "passed": true
+    },
+    {
+      "check": "other owner list excludes link",
+      "passed": true
+    },
+    {
+      "check": "cross-owner update forbidden",
+      "passed": true,
+      "status": 403
+    },
+    {
+      "check": "cross-owner delete forbidden",
+      "passed": true,
+      "status": 403
+    },
+    {
+      "check": "public redirect returns destination",
+      "passed": true,
+      "status": 303
+    },
+    {
+      "check": "hit event consumed and counter stored",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "check": "owner updates link",
+      "passed": true,
+      "status": 204
+    },
+    {
+      "check": "updated URL stored",
+      "passed": true
+    },
+    {
+      "observation": "cached redirect after URL update",
+      "status": 303,
+      "location": "https://example.com",
+      "stale": true
+    },
+    {
+      "check": "owner deletes link",
+      "passed": true,
+      "status": 204
+    },
+    {
+      "check": "deleted link absent from source lookup",
+      "passed": true,
+      "status": 404
+    },
+    {
+      "observation": "cached redirect after link deletion",
+      "status": 303,
+      "location": "https://example.com",
+      "stale": true
+    },
+    {
+      "observation": "endpoint status",
+      "url": "http://shortener.test/actuator/health",
+      "status": 200
+    },
+    {
+      "check": "sensitive endpoint inaccessible anonymously http://shortener.test/actuator/env",
+      "passed": true,
+      "status": 302
+    },
+    {
+      "check": "sensitive endpoint inaccessible after login /actuator/env",
+      "passed": true,
+      "status": 403
+    },
+    {
+      "check": "sensitive endpoint inaccessible anonymously http://statistics.operator.test/actuator/env",
+      "passed": true,
+      "status": 404
+    },
+    {
+      "check": "sensitive endpoint inaccessible anonymously http://shortener.test/actuator/configprops",
+      "passed": true,
+      "status": 302
+    },
+    {
+      "check": "sensitive endpoint inaccessible after login /actuator/configprops",
+      "passed": true,
+      "status": 403
+    },
+    {
+      "check": "sensitive endpoint inaccessible anonymously http://statistics.operator.test/actuator/configprops",
+      "passed": true,
+      "status": 404
+    },
+    {
+      "check": "sensitive endpoint inaccessible anonymously http://statistics.operator.test/actuator/shutdown",
+      "passed": true,
+      "status": 404
+    },
+    {
+      "observation": "endpoint status",
+      "url": "http://redirect.operator.test/debug/pprof/",
+      "status": 200
+    }
+  ],
+  "functionalAssertionsPassed": 25,
+  "helmDriftCorrectionVerified": true,
+  "originalJavaGoSourceAndTestFilesUnchanged": 23,
+  "vendorIntake": "Owner-approved exact-image/findings exception until 2027-01-14; see backing-image-review.json",
+  "ci": {
+    "databaseId": 49666316135,
+    "url": "https://github.com/rigamortus/swisscom-technical-interview/actions/runs/49666316135",
+    "headSha": "15a54d1ff0456f110a12189cd4222ca9a688a483",
+    "conclusion": "success"
+  },
+  "knownStartupCorrections": [
+    "Kafka LOG_DIR moved to writable temporary storage; unused remote JMX disabled.",
+    "Failed old StatefulSet pod replaced after Git template correction; data volumes retained.",
+    "Native Flux RetryOnFailure selected after initial remediation lacked a healthy rollback target."
+  ],
+  "knownLimitations": [
+    "No Traefik/Gateway deployment yet; checks use temporary localhost-only port-forwards.",
+    "Test-client hostname mapping is confined to the smoke script; no host or pod DNS changes.",
+    "Redirect profiling, CSRF, stale cache, and other application findings remain unresolved.",
+    "Vendor images retain the approved findings; native app/source security gates remain active."
+  ],
+  "newRuntimeCredentialsStoredInGit": false,
+  "temporaryPortForwardsStopped": true
+}

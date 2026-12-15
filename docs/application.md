@@ -52,3 +52,29 @@ The local-demo alternative is to accept only these recorded findings for these e
 ## First-start correction
 
 Kafka initially failed because its GC log directory defaulted to the read-only installation filesystem. The chart now sets `LOG_DIR=/tmp/kafka-logs` for the broker and topic Job and disables unused remote JMX. The corrected StatefulSet template reached the cluster, but Kubernetes retained the failed old pod; deleting only that pod let the StatefulSet recreate it from the new template. Both PVCs were retained throughout. Flux's initial rollback remediation had no healthy previous release to restore, so the final release uses native retry behavior. No database or Kafka volume was deleted.
+
+
+## Verified deployment
+
+The release is installed through Flux in `swisscom-assessment`. All seven workloads are Ready, both PVCs are Bound, and both initialization Jobs completed. All 25 functional assertions passed: two real OIDC logins, ownership isolation, create/list/update/delete, public redirects, Kafka delivery/statistics, and sensitive management endpoint restrictions. The checks used temporary localhost-only port-forwards, with hostname mapping confined to the test client; no host or pod DNS was changed. The port-forwards and disposable network probe were removed afterwards.
+
+Network checks confirmed permitted redirect-to-shortener traffic, blocked redirect-to-statistics traffic, blocked traffic from an unrelated pod, and permitted DNS. The three database users have no superuser/database-creation/role-creation privileges. Shortener's credential connects to its own database and is rejected by the statistics database. A harmless modification to the completed bootstrap script ConfigMap was restored by native Helm drift detection. The same two PVCs survived the failed first starts.
+
+[Deployment evidence](evidence/application-deployment.json) includes the image references, pod security settings, retained volumes, smoke results, and CI reference. [CI run 49666316135](https://github.com/rigamortus/swisscom-technical-interview/actions/runs/49666316135) passed all eight jobs. An earlier intermediate statistics build hit Maven Central HTTP 429 downloading its unchanged wrapper; the final run passed without changing application code. All 23 Java/Go implementation and supplied test-code files still match baseline hashes.
+
+After the foundation and Flux bootstrap, reproduce the application step from the repository root:
+
+```bash
+bash scripts/bootstrap-app-secrets.sh
+.tools/bin/flux --context=swisscom-assessment reconcile kustomization application --with-source --timeout=15m
+bash scripts/verify-application.sh
+```
+
+A cold first start can take several minutes while images download. The verifier checks the named workloads and volumes, rather than treating completed initialization Job pods as failed applications. For routine inspection:
+
+```bash
+kubectl --context=swisscom-assessment -n robb-quokka-prod get helmrelease,pods,pvc,services
+kubectl --context=swisscom-assessment -n flux-system get kustomizations
+```
+
+Services are internal only. Traefik/Gateway routes, normal laptop hostname access, monitoring, rollout/rollback exercises, and backup restoration are the next checkpoints. Operator checks do not prove gateway routing or resolve the documented application defects.
