@@ -1,0 +1,431 @@
+{
+  "date": "2026-12-15",
+  "scope": "Dependency, credential, configuration, and container security fixes; no Java/Go implementation or test-code edits",
+  "unchangedImplementationFilesVerifiedBySha256": 23,
+  "builds": {
+    "shortener": {
+      "success": true,
+      "testsPassed": 9
+    },
+    "statistics": {
+      "success": true,
+      "suppliedTests": 0
+    },
+    "redirect": {
+      "success": true,
+      "suppliedTests": 0
+    }
+  },
+  "images": {
+    "shortener": {
+      "vulnerabilitiesBySeverity": {
+        "MEDIUM": 46,
+        "LOW": 22,
+        "CRITICAL": 2
+      },
+      "secretFindings": 0,
+      "blockingFindings": [
+        {
+          "VulnerabilityID": "CVE-2026-47884",
+          "Severity": "CRITICAL",
+          "PkgName": "org.springframework:spring-webmvc",
+          "InstalledVersion": "6.2.19",
+          "FixedVersion": "7.0.9"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-47890",
+          "Severity": "CRITICAL",
+          "PkgName": "org.springframework:spring-webmvc",
+          "InstalledVersion": "6.2.19",
+          "FixedVersion": "7.0.9"
+        }
+      ],
+      "highCriticalBefore": 59,
+      "highCriticalAfter": 2,
+      "scannerImageId": "sha256:0e75df556ed7f6717063baf91cbf3bc5f7a3f4d66754dcd5e2c6c1be211a2de2"
+    },
+    "statistics": {
+      "vulnerabilitiesBySeverity": {
+        "MEDIUM": 46,
+        "LOW": 22,
+        "CRITICAL": 2
+      },
+      "secretFindings": 0,
+      "blockingFindings": [
+        {
+          "VulnerabilityID": "CVE-2026-47884",
+          "Severity": "CRITICAL",
+          "PkgName": "org.springframework:spring-webmvc",
+          "InstalledVersion": "6.2.19",
+          "FixedVersion": "7.0.9"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-47890",
+          "Severity": "CRITICAL",
+          "PkgName": "org.springframework:spring-webmvc",
+          "InstalledVersion": "6.2.19",
+          "FixedVersion": "7.0.9"
+        }
+      ],
+      "highCriticalBefore": 63,
+      "highCriticalAfter": 2,
+      "scannerImageId": "sha256:5e1f93a5a50a0c4e5afecfe17e3b2588d87f92adce6717c438128a03256c3b90"
+    },
+    "redirect": {
+      "vulnerabilitiesBySeverity": {},
+      "secretFindings": 0,
+      "blockingFindings": [],
+      "highCriticalBefore": 52,
+      "highCriticalAfter": 0,
+      "scannerImageId": "sha256:947a4df6a925a42177f13b0faae164c516082def038ca5d9cada46e1b7f47b3d"
+    }
+  },
+  "currentSourceSecretFindings": 0,
+  "historicalSecretFindings": 7,
+  "configurationBlockingFindings": [
+    {
+      "target": "clusters/assessment/flux-system/gotk-components.yaml",
+      "id": "KSV-0041",
+      "severity": "CRITICAL"
+    },
+    {
+      "target": "clusters/assessment/flux-system/gotk-components.yaml",
+      "id": "KSV-0046",
+      "severity": "CRITICAL"
+    },
+    {
+      "target": "clusters/assessment/flux-system/gotk-components.yaml",
+      "id": "KSV-0046",
+      "severity": "CRITICAL"
+    },
+    {
+      "target": "clusters/assessment/flux-system/gotk-components.yaml",
+      "id": "KSV-0046",
+      "severity": "CRITICAL"
+    },
+    {
+      "target": "clusters/assessment/flux-system/gotk-components.yaml",
+      "id": "KSV-0046",
+      "severity": "CRITICAL"
+    },
+    {
+      "target": "clusters/assessment/flux-system/gotk-components.yaml",
+      "id": "KSV-0046",
+      "severity": "CRITICAL"
+    },
+    {
+      "target": "clusters/assessment/flux-system/gotk-components.yaml",
+      "id": "KSV-0046",
+      "severity": "CRITICAL"
+    },
+    {
+      "target": "clusters/assessment/flux-system/gotk-components.yaml",
+      "id": "KSV-0046",
+      "severity": "CRITICAL"
+    },
+    {
+      "target": "clusters/assessment/flux-system/gotk-components.yaml",
+      "id": "KSV-0046",
+      "severity": "CRITICAL"
+    }
+  ],
+  "runtimeChecks": [
+    {
+      "check": "unauthenticated admin redirects to login",
+      "passed": true,
+      "status": 302
+    },
+    {
+      "check": "demo login page",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "check": "demo OIDC login and callback",
+      "passed": true,
+      "status": 200,
+      "final_path": "/admin"
+    },
+    {
+      "check": "demo initial empty list",
+      "passed": true
+    },
+    {
+      "check": "demo2 login page",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "check": "demo2 OIDC login and callback",
+      "passed": true,
+      "status": 200,
+      "final_path": "/admin"
+    },
+    {
+      "check": "demo2 initial empty list",
+      "passed": true
+    },
+    {
+      "check": "owner creates link",
+      "passed": true,
+      "status": 201
+    },
+    {
+      "check": "owner lists own link",
+      "passed": true
+    },
+    {
+      "check": "other owner list excludes link",
+      "passed": true
+    },
+    {
+      "check": "cross-owner update forbidden",
+      "passed": true,
+      "status": 403
+    },
+    {
+      "check": "cross-owner delete forbidden",
+      "passed": true,
+      "status": 403
+    },
+    {
+      "check": "public redirect returns destination",
+      "passed": true,
+      "status": 303
+    },
+    {
+      "check": "hit event consumed and counter stored",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "check": "owner updates link",
+      "passed": true,
+      "status": 204
+    },
+    {
+      "check": "updated URL stored",
+      "passed": true
+    },
+    {
+      "observation": "cached redirect after URL update",
+      "status": 303,
+      "location": "https://example.com",
+      "stale": true
+    },
+    {
+      "check": "owner deletes link",
+      "passed": true,
+      "status": 204
+    },
+    {
+      "check": "deleted link absent from source lookup",
+      "passed": true,
+      "status": 404
+    },
+    {
+      "observation": "cached redirect after link deletion",
+      "status": 303,
+      "location": "https://example.com",
+      "stale": true
+    },
+    {
+      "observation": "endpoint status",
+      "url": "http://localhost:8080/actuator/health",
+      "status": 200
+    },
+    {
+      "check": "sensitive endpoint inaccessible anonymously http://localhost:8080/actuator/env",
+      "passed": true,
+      "status": 302
+    },
+    {
+      "check": "sensitive endpoint inaccessible after login /actuator/env",
+      "passed": true,
+      "status": 403
+    },
+    {
+      "check": "sensitive endpoint inaccessible anonymously http://localhost:8082/actuator/env",
+      "passed": true,
+      "status": 404
+    },
+    {
+      "check": "sensitive endpoint inaccessible anonymously http://localhost:8080/actuator/configprops",
+      "passed": true,
+      "status": 302
+    },
+    {
+      "check": "sensitive endpoint inaccessible after login /actuator/configprops",
+      "passed": true,
+      "status": 403
+    },
+    {
+      "check": "sensitive endpoint inaccessible anonymously http://localhost:8082/actuator/configprops",
+      "passed": true,
+      "status": 404
+    },
+    {
+      "check": "sensitive endpoint inaccessible anonymously http://localhost:8082/actuator/shutdown",
+      "passed": true,
+      "status": 404
+    },
+    {
+      "observation": "endpoint status",
+      "url": "http://localhost:8081/debug/pprof/",
+      "status": 200
+    }
+  ],
+  "runtimeHardening": {
+    "shortener": {
+      "user": "10001:10001",
+      "privileged": false,
+      "capDrop": [
+        "ALL"
+      ],
+      "securityOpt": [
+        "no-new-privileges:true"
+      ],
+      "hostPorts": {
+        "8080/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "8080"
+          }
+        ]
+      },
+      "dockerSocketMounted": false,
+      "effectiveUid": "10001"
+    },
+    "statistics": {
+      "user": "10001:10001",
+      "privileged": false,
+      "capDrop": [
+        "ALL"
+      ],
+      "securityOpt": [
+        "no-new-privileges:true"
+      ],
+      "hostPorts": {
+        "8080/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "8082"
+          }
+        ]
+      },
+      "dockerSocketMounted": false,
+      "effectiveUid": "10001"
+    },
+    "redirect": {
+      "user": "10001:10001",
+      "privileged": false,
+      "capDrop": [
+        "ALL"
+      ],
+      "securityOpt": [
+        "no-new-privileges:true"
+      ],
+      "hostPorts": {
+        "8081/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "8081"
+          }
+        ]
+      },
+      "dockerSocketMounted": false,
+      "effectiveUid": "10001"
+    },
+    "postgres": {
+      "user": "",
+      "privileged": false,
+      "capDrop": null,
+      "securityOpt": null,
+      "hostPorts": {
+        "5432/tcp": null
+      },
+      "dockerSocketMounted": false
+    },
+    "redis": {
+      "user": "",
+      "privileged": false,
+      "capDrop": null,
+      "securityOpt": null,
+      "hostPorts": {
+        "6379/tcp": null
+      },
+      "dockerSocketMounted": false
+    },
+    "kafka": {
+      "user": "appuser",
+      "privileged": false,
+      "capDrop": null,
+      "securityOpt": null,
+      "hostPorts": {
+        "9092/tcp": null
+      },
+      "dockerSocketMounted": false
+    }
+  },
+  "passwordGrantCheck": {
+    "status": 400,
+    "error": "unauthorized_client",
+    "passwordGrantRejected": true
+  },
+  "secretFileMode": "0o600",
+  "secretOverwriteRefused": true,
+  "composeRejectsMissingCredentials": true,
+  "secretRuleChecks": {
+    "requiredVariablePasses": true,
+    "literalFallbackRejects": true
+  },
+  "actionlintAndShellSyntax": "passed",
+  "gitDiffWhitespace": "passed",
+  "exceptionsAdded": 0,
+  "releaseAllowed": false,
+  "hostedWorkflowRunForTheseChanges": false,
+  "notes": [
+    "Two final image scans initially hit a shared Trivy cache lock; sequential retries succeeded.",
+    "Shortener missing Actuator endpoints return 302 anonymously and 403 after login through error handling; statistics returns 404. No endpoint values are returned.",
+    "Java/Go business logic and supplied test code match baseline hashes.",
+    "Spring Boot 3.5 has ended community support; Spring MVC fixes listed by Trivy require Spring 7.",
+    "Baseline CSRF, profiling, stale cache, and other application findings remain open."
+  ],
+  "verifiedImageMetadata": {
+    "shortener": {
+      "imageId": "sha256:0e75df556ed7f6717063baf91cbf3bc5f7a3f4d66754dcd5e2c6c1be211a2de2",
+      "user": "10001:10001",
+      "entrypoint": [
+        "java",
+        "-jar",
+        "/app/app.jar"
+      ],
+      "command": null
+    },
+    "statistics": {
+      "imageId": "sha256:5e1f93a5a50a0c4e5afecfe17e3b2588d87f92adce6717c438128a03256c3b90",
+      "user": "10001:10001",
+      "entrypoint": [
+        "java",
+        "-jar",
+        "/app/app.jar"
+      ],
+      "command": null
+    },
+    "redirect": {
+      "imageId": "sha256:947a4df6a925a42177f13b0faae164c516082def038ca5d9cada46e1b7f47b3d",
+      "user": "10001:10001",
+      "entrypoint": null,
+      "command": [
+        "./main"
+      ]
+    }
+  },
+  "temporaryRuntimeStackRemoved": true,
+  "finalCurrentSourceScanPassed": true,
+  "nativeImageGateExitCodes": {
+    "shortener": 1,
+    "statistics": 1,
+    "redirect": 0
+  }
+}

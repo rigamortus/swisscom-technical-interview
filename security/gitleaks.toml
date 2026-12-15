@@ -6,7 +6,7 @@ useDefault = true
 [[rules]]
 id = "spring-credential-fallback"
 description = "Credential default embedded in Spring configuration"
-regex = '''(?i)(?:password|client-secret|secret)[ \t]*[:=][ \t]*["']?\$\{[^:\r\n}]+:([^}\r\n]+)\}'''
+regex = '''(?i)(?:password|client-secret|secret)[ \t]*[:=][ \t]*["']?\$\{[^:\r\n}]+:([^?}\r\n][^}\r\n]*)\}'''
 secretGroup = 1
 
 [[rules]]

@@ -6,7 +6,7 @@
 
 1. **Validate.** Actionlint checks the workflow, Bash checks shell syntax, and Kustomize renders the platform manifests.
 2. **Check source.** Gitleaks scans Git history and fails on a detected secret. Trivy checks deployment configuration and fails on HIGH/CRITICAL findings.
-3. **Build each service.** The [build script](../scripts/build-image.sh) runs the supplied tests and Dockerfiles. CI provides Java 17 and calls the Maven wrapper with `bash`, since the supplied wrapper is not executable. Redirect uses its existing Go builder stage.
+3. **Build each service.** The [build script](../scripts/build-image.sh) runs the supplied tests and Dockerfiles. CI provides Java 17 and calls the Maven wrapper with `bash`, since the supplied wrapper is not executable. Redirect uses the updated Go builder stage. Java and Go application logic and supplied test code are preserved.
 4. **Check each image.** Trivy scans vulnerabilities and separately scans secrets. HIGH/CRITICAL vulnerabilities and an end-of-life OS block publication. The secret scan includes every severity.
 5. **Keep evidence.** Each image gets a readable vulnerability report, secret report, and native CycloneDX SBOM. Reports remain available even when a check fails.
 6. **Publish only after all checks pass.** A main-branch publishing job loads the already-scanned image and pushes it to GHCR. It saves Docker's native digest JSON and the source revision. It does not rebuild or deploy the image. Flux deployment follows a reviewed change to application image digests once that chart exists.
@@ -59,3 +59,7 @@ Reports and SBOMs have seven-day retention, approved image transfers one day, an
 [The earlier hosted run](https://github.com/rigamortus/swisscom-technical-interview/actions/runs/49584527217) used the previous custom engine. Its [historical evidence](evidence/ci-first-run.json) remains intact: builds/scans succeeded, source checks blocked 20 findings, and image checks blocked 59/63/52 findings. Its 14 custom-engine tests have been deleted, not retained as current checks. The [local baseline image summary](evidence/local-image-scans.json) records the same blocking counts.
 
 Trivy reported no secret matches in those images despite the supplied credential defaults. This is a demonstrated detection gap, so the source detectors remain required. No image publishing success, green release, or exception approval is claimed.
+
+## Targeted remediation
+
+[Security fixes](security-fixes.md) describes the dependency, credential, configuration, and image changes after baseline scanning. The full Git-history secret scan remains enabled: removing a current default does not erase historical findings. No native ignore entries have been added to bypass those findings, Flux RBAC findings, or remaining vulnerabilities. Application runtime credentials are supplied locally or through Kubernetes Secrets; builds do not need them in GitHub Secrets.

@@ -4,9 +4,7 @@ services:
     environment:
       POSTGRES_DB: robb
       POSTGRES_USER: robb
-      POSTGRES_PASSWORD: R0bb-Pg-2023!
-    ports:
-      - "5432:5432"
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Generate .env with scripts/create-local-secrets.sh}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -16,8 +14,6 @@ services:
 
   redis:
     image: redis:latest
-    ports:
-      - "6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -36,29 +32,29 @@ services:
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
       KAFKA_HEAP_OPTS: -Xms256m -Xmx256m
-    ports:
-      - "9092:9092"
 
   keycloak:
     image: quay.io/keycloak/keycloak:24.0
     command: start-dev
     environment:
       KEYCLOAK_ADMIN: admin
-      KEYCLOAK_ADMIN_PASSWORD: admin
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Generate .env with scripts/create-local-secrets.sh}
       KC_HTTP_RELATIVE_PATH: /auth
       KC_HOSTNAME_URL: http://localhost:8180/auth
       KC_HOSTNAME_ADMIN_URL: http://localhost:8180/auth
       JAVA_OPTS_KC_HEAP: -Xms128m -Xmx512m
     ports:
-      - "8180:8080"
+      - "127.0.0.1:8180:8080"
 
   keycloak-init:
     image: quay.io/keycloak/keycloak:24.0
     entrypoint: ["/bin/bash", "/opt/init/keycloak-init.sh"]
-    env_file: ./shortener-service-main/.env
     environment:
       KEYCLOAK_ADMIN: admin
-      KEYCLOAK_ADMIN_PASSWORD: admin
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Generate .env with scripts/create-local-secrets.sh}
+      KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET:?Generate .env with scripts/create-local-secrets.sh}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?Generate .env with scripts/create-local-secrets.sh}
+      DEMO2_PASSWORD: ${DEMO2_PASSWORD:?Generate .env with scripts/create-local-secrets.sh}
     volumes:
       - ./keycloak/keycloak-init.sh:/opt/init/keycloak-init.sh:ro
     depends_on:
@@ -66,12 +62,16 @@ services:
 
   shortener:
     build: ./shortener-service-main
-    env_file: ./shortener-service-main/.env
     environment:
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Generate .env with scripts/create-local-secrets.sh}
+      KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET:?Generate .env with scripts/create-local-secrets.sh}
+      KEYCLOAK_URL: keycloak:8080
+      KEYCLOAK_PUBLIC_URL: localhost:8180
       JAVA_TOOL_OPTIONS: -Xmx256m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
     ports:
-      - "8080:8080"
-      - "5005:5005"
+      - "127.0.0.1:8080:8080"
     depends_on:
       postgres:
         condition: service_healthy
@@ -80,12 +80,14 @@ services:
 
   redirect:
     build: ./redirect-service-main
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
     environment:
       SERVICE_URL: http://shortener:8080/retrieve/
       KAFKA_BROKER: kafka:9092
       REDIS_URL: redis:6379
     ports:
-      - "8081:8081"
+      - "127.0.0.1:8081:8081"
     depends_on:
       redis:
         condition: service_healthy
@@ -96,15 +98,16 @@ services:
 
   statistics:
     build: ./statistics-service-main
-    privileged: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/robb
+      SPRING_DATASOURCE_USERNAME: robb
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Generate .env with scripts/create-local-secrets.sh}
       KAFKA_URL: kafka:9092
       JAVA_TOOL_OPTIONS: -Xmx256m
     ports:
-      - "8082:8080"
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
+      - "127.0.0.1:8082:8080"
     depends_on:
       postgres:
         condition: service_healthy

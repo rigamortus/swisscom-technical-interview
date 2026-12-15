@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>3.1.2</version>
+		<version>3.5.16</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.robb</groupId>
@@ -15,6 +15,11 @@
 	<description>Simple URL shortener</description>
 	<properties>
 		<java.version>17</java.version>
+		<!-- Patch scanner findings newer than the final Boot 3.x dependency BOM. -->
+		<jackson-bom.version>2.21.10</jackson-bom.version>
+		<tomcat.version>10.1.63</tomcat.version>
+		<postgresql.version>42.7.15</postgresql.version>
+		<log4j2.version>2.25.5</log4j2.version>
 	</properties>
 	<dependencies>
 		<dependency>
