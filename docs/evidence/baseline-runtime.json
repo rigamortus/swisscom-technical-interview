@@ -1,0 +1,121 @@
+[
+  {
+    "check": "unauthenticated admin redirects to login",
+    "passed": true,
+    "status": 302
+  },
+  {
+    "check": "demo login page",
+    "passed": true,
+    "status": 200
+  },
+  {
+    "check": "demo OIDC login and callback",
+    "passed": true,
+    "status": 200,
+    "final_path": "/admin"
+  },
+  {
+    "check": "demo initial empty list",
+    "passed": true
+  },
+  {
+    "check": "demo2 login page",
+    "passed": true,
+    "status": 200
+  },
+  {
+    "check": "demo2 OIDC login and callback",
+    "passed": true,
+    "status": 200,
+    "final_path": "/admin"
+  },
+  {
+    "check": "demo2 initial empty list",
+    "passed": true
+  },
+  {
+    "check": "owner creates link",
+    "passed": true,
+    "status": 201
+  },
+  {
+    "check": "owner lists own link",
+    "passed": true
+  },
+  {
+    "check": "other owner list excludes link",
+    "passed": true
+  },
+  {
+    "check": "cross-owner update forbidden",
+    "passed": true,
+    "status": 403
+  },
+  {
+    "check": "cross-owner delete forbidden",
+    "passed": true,
+    "status": 403
+  },
+  {
+    "check": "public redirect returns destination",
+    "passed": true,
+    "status": 303
+  },
+  {
+    "check": "hit event consumed and counter stored",
+    "passed": true,
+    "status": 200
+  },
+  {
+    "check": "owner updates link",
+    "passed": true,
+    "status": 204
+  },
+  {
+    "check": "updated URL stored",
+    "passed": true
+  },
+  {
+    "observation": "cached redirect after URL update",
+    "status": 303,
+    "location": "https://example.com",
+    "stale": true
+  },
+  {
+    "check": "owner deletes link",
+    "passed": true,
+    "status": 204
+  },
+  {
+    "check": "deleted link absent from source lookup",
+    "passed": true,
+    "status": 404
+  },
+  {
+    "observation": "cached redirect after link deletion",
+    "status": 303,
+    "location": "https://example.com",
+    "stale": true
+  },
+  {
+    "observation": "baseline endpoint exposure",
+    "url": "http://localhost:8080/actuator/health",
+    "status": 200
+  },
+  {
+    "observation": "baseline endpoint exposure",
+    "url": "http://localhost:8080/actuator/env",
+    "status": 200
+  },
+  {
+    "observation": "baseline endpoint exposure",
+    "url": "http://localhost:8082/actuator/env",
+    "status": 200
+  },
+  {
+    "observation": "baseline endpoint exposure",
+    "url": "http://localhost:8081/debug/pprof/",
+    "status": 200
+  }
+]

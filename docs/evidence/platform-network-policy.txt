@@ -1,0 +1,25 @@
+namespace/assessment-netpol-check-1797342279-192330 created
+namespace/assessment-netpol-check-1797342279-192330 labeled
+pod/server created
+pod/allowed created
+pod/denied created
+pod/allowed condition met
+pod/denied condition met
+pod/server condition met
+PASS unrestricted allowed client reaches server: policy-test-ok
+PASS unrestricted denied client reaches server: policy-test-ok
+networkpolicy.networking.k8s.io/default-deny-server-ingress created
+wget: download timed out
+PASS default-deny blocks previously working client: BLOCKED
+networkpolicy.networking.k8s.io/allow-selected-client created
+PASS selected ingress client reaches server: policy-test-ok
+wget: download timed out
+PASS unselected ingress client stays blocked: BLOCKED
+networkpolicy.networking.k8s.io/default-deny-client-egress created
+wget: download timed out
+PASS default-deny egress blocks otherwise permitted traffic: BLOCKED
+networkpolicy.networking.k8s.io/allow-client-to-server created
+PASS selected egress restores permitted traffic: policy-test-ok
+wget: download timed out
+PASS unselected ingress remains blocked after egress change: BLOCKED
+NetworkPolicy verification passed: 8 assertions (ingress and egress).

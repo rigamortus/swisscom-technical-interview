@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: reconciliation-proof
+  namespace: robb-quokka-prod
+  labels:
+    app.kubernetes.io/part-of: url-shortener-assessment
+data:
+  managed-by: Flux
+  purpose: Demonstrate reconciliation from Git and correction of manual drift
