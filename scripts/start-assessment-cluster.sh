@@ -9,6 +9,8 @@ previous=$(kubectl config current-context 2>/dev/null || true)
 minikube start --profile="$ASSESSMENT_PROFILE" --driver=docker --container-runtime="$CONTAINER_RUNTIME" \
   --kubernetes-version="$KUBERNETES_VERSION" --cni=calico \
   --cpus="$ASSESSMENT_CPUS" --memory="$ASSESSMENT_MEMORY_MB" --nodes=1 --keep-context
+# The Docker driver did not enforce --cpus on this host; apply the actual cgroup limit.
+docker update --cpus="$ASSESSMENT_CPUS" "$ASSESSMENT_PROFILE" >/dev/null
 kubectl --context="$ASSESSMENT_PROFILE" wait --for=condition=Ready node --all --timeout=300s
 kubectl --context="$ASSESSMENT_PROFILE" -n kube-system rollout status daemonset/calico-node --timeout=300s
 bash "$root/scripts/configure-assessment-dns.sh"

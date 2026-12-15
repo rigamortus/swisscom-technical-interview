@@ -27,6 +27,8 @@ kubectl --context=swisscom-assessment get pods -A
 
 The CNI is installed using Minikube's `--cni=calico` integration, not maintained separately by Flux. Record its actual image versions in verification evidence when the cluster is ready. This keeps first bootstrap reproducible at the Minikube version level while leaving CNI patching coupled to Minikube; independently pinned CNI lifecycle management is a future improvement.
 
+The live allocation check found that Minikube recorded the four-CPU request but did not set a Docker CPU quota or cpuset on this host. The start script therefore also applies `docker update --cpus=4` to the assessment node container. Memory was already limited to 8 GiB. Verify the actual Docker cgroup limits rather than treating requested profile settings or Kubernetes-reported host capacity as proof of enforcement.
+
 ## Assessment-node DNS
 
 Initial diagnosis found that Kubernetes service names resolved, but CoreDNS upstream queries to the node's Docker bridge resolver timed out. Direct pod queries to `1.1.1.1` and `8.8.8.8` succeeded. The bootstrap now runs [configure-assessment-dns.sh](../scripts/configure-assessment-dns.sh): it backs up the assessment node's original resolver file once, writes explicit upstreams from `versions.env`, and restarts that cluster's CoreDNS pods only when configuration changes.
@@ -68,7 +70,7 @@ The `reconciliation-proof` ConfigMap is deliberately harmless. A manual change t
 
 ```bash
 minikube stop -p swisscom-assessment
-minikube start -p swisscom-assessment --keep-context
+bash scripts/start-assessment-cluster.sh
 ```
 
 Stopping saves local resources; Flux catches up when the profile starts again. Stopping is different from deleting. Do not delete the profile to stop it; hostpath data will need a separate backup/recovery procedure once stateful applications are deployed. GitOps pruning/deletion of a namespace is also potentially destructive after workloads and PVCs exist; review those changes as releases.
