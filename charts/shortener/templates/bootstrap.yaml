@@ -64,7 +64,10 @@ spec:
             - |
               until /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create \
                 --if-not-exists --topic statistics --partitions 1 --replication-factor 1; do sleep 5; done
-          env: [{name: KAFKA_HEAP_OPTS, value: "-Xms64m -Xmx128m"}]
+          env:
+            - {name: KAFKA_HEAP_OPTS, value: "-Xms64m -Xmx128m"}
+            - {name: LOG_DIR, value: /tmp/kafka-logs}
+            - {name: KAFKA_JMX_OPTS, value: "-Dcom.sun.management.jmxremote=false"}
           securityContext:
             {{- include "assessment.containerSecurity" . | nindent 12 }}
           resources:
