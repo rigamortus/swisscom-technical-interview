@@ -1,6 +1,6 @@
 # CI: standard scanner gates
 
-[The workflow](../.github/workflows/ci.yml) runs on pushes and pull requests to `main`, plus manual dispatch. The supplied applications, tests, dependencies, and Dockerfiles are unchanged.
+[The workflow](../.github/workflows/ci.yml) runs on pushes and pull requests to `main`, plus manual dispatch. Java/Go implementation and supplied test code are preserved; dependency, credential, configuration, and container security fixes are documented separately.
 
 ## The flow
 
@@ -34,9 +34,9 @@ Third-party Actions remain pinned to commit SHAs in [actions-lock.json](../secur
 
 ## Exceptions
 
-No ignore entries or release exceptions are approved. Fix a finding or review it explicitly before changing a scanner's native ignore configuration. Record the finding, scope, owner, reason, compensating controls, approver, review reference, and expiry in the decision record. Do not ignore a whole source directory or all unfixed vulnerabilities.
+Two temporary, package/version-scoped Spring MVC CVE exceptions are approved for the interview demo until 14 January 2027. See the [decision record](security-exceptions.md) and [native ignore file](../security/trivyignore.yaml). Only the image vulnerability gate uses that file; full reports retain the CVEs. No historical-secret or Flux RBAC exceptions are approved. Review any further exception explicitly before changing scanner configuration. Record the finding, scope, owner, reason, compensating controls, approver, review reference, and expiry in the decision record. Do not ignore a whole source directory or all unfixed vulnerabilities.
 
-If an exception is needed later, Trivy supports scoped YAML ignore entries and native `expired_at` dates with an explicit `--ignorefile` option. Gitleaks supports specific finding fingerprints in `.gitleaksignore`; its expiry review/removal is manual. The deleted Python engine's approval-field validation and 30-day expiry enforcement are not claimed anymore. A demo exception remains a local risk acceptance, not production approval. Repository review rules are also not claimed as configured for this single-operator exercise.
+Trivy applies the scoped YAML entries and native `expired_at` dates through an explicit `--ignorefile` option. Gitleaks supports specific finding fingerprints in `.gitleaksignore`; its expiry review/removal is manual. The deleted Python engine's approval-field validation and 30-day expiry enforcement are not claimed anymore. A demo exception remains a local risk acceptance, not production approval. Repository review rules are also not claimed as configured for this single-operator exercise.
 
 References: [Trivy filtering](https://trivy.dev/docs/latest/guide/configuration/filtering/), [Gitleaks fingerprints](https://github.com/gitleaks/gitleaks#additional-configuration).
 
@@ -58,8 +58,8 @@ Reports and SBOMs have seven-day retention, approved image transfers one day, an
 
 [The earlier hosted run](https://github.com/rigamortus/swisscom-technical-interview/actions/runs/49584527217) used the previous custom engine. Its [historical evidence](evidence/ci-first-run.json) remains intact: builds/scans succeeded, source checks blocked 20 findings, and image checks blocked 59/63/52 findings. Its 14 custom-engine tests have been deleted, not retained as current checks. The [local baseline image summary](evidence/local-image-scans.json) records the same blocking counts.
 
-Trivy reported no secret matches in those images despite the supplied credential defaults. This is a demonstrated detection gap, so the source detectors remain required. No image publishing success, green release, or exception approval is claimed.
+Trivy reported no secret matches in those images despite the supplied credential defaults. This is a demonstrated detection gap, so the source detectors remain required. No image publishing success or green release is claimed. The later scoped CVE decision is recorded separately.
 
 ## Targeted remediation
 
-[Security fixes](security-fixes.md) describes the dependency, credential, configuration, and image changes after baseline scanning. The full Git-history secret scan remains enabled: removing a current default does not erase historical findings. No native ignore entries have been added to bypass those findings, Flux RBAC findings, or remaining vulnerabilities. Application runtime credentials are supplied locally or through Kubernetes Secrets; builds do not need them in GitHub Secrets.
+[Security fixes](security-fixes.md) describes the dependency, credential, configuration, and image changes after baseline scanning. The full Git-history secret scan remains enabled: removing a current default does not erase historical findings. Historical-secret and Flux RBAC findings remain blocking. The two approved Spring MVC CVEs are excluded only for the exact affected package/version, with native expiry and unfiltered full reports. Application runtime credentials are supplied locally or through Kubernetes Secrets; builds do not need them in GitHub Secrets.

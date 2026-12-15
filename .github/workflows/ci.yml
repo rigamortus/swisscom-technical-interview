@@ -93,7 +93,7 @@ jobs:
           distribution: temurin
           java-version: '17'
       - run: bash scripts/install-ci-tools.sh trivy
-      - name: Run supplied tests and build unchanged Dockerfile
+      - name: Run supplied tests and build hardened image
         id: build
         run: bash scripts/build-image.sh "$SERVICE"
       - name: Collect image vulnerability report
@@ -109,6 +109,7 @@ jobs:
         if: ${{ !cancelled() && steps.vulnerabilities.outcome == 'success' }}
         run: |
           .tools/bin/trivy convert --quiet --severity HIGH,CRITICAL --exit-code 1 --exit-on-eol 1 \
+            --ignorefile security/trivyignore.yaml \
             --format template --template '@security/report.tpl' ".artifacts/raw/$SERVICE-vulnerabilities.json"
       - name: Scan image secrets at every severity (native Trivy gate)
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}

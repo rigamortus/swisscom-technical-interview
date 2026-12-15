@@ -39,7 +39,7 @@ Changing `.env` does not rotate passwords inside an existing PostgreSQL volume o
 
 Spring Boot 3.5 is the final 3.x line and has ended community support. This compatible upgrade is interim remediation, not a fully supported production baseline. Trivy identifies Spring MVC vulnerabilities whose listed fix is in Spring 7; a coordinated major upgrade may require application/test changes and is outside this scope. [Spring support policy](https://github.com/spring-projects/spring-boot/wiki/Supported-Versions), [Boot 3.5.16 release](https://github.com/spring-projects/spring-boot/releases/tag/v3.5.16), [Go releases](https://go.dev/dl/).
 
-Current-file cleanup also leaves old sample credentials in Git history. Fresh local credentials replace them, but the history scanner continues to flag those commits. Generated Flux RBAC still triggers configuration findings. No history rewrite, scanner suppression, or exception has been added. Release gates remain strict.
+Current-file cleanup also leaves old sample credentials in Git history. Fresh local credentials replace them, but the history scanner continues to flag those commits. Generated Flux RBAC still triggers configuration findings. No history rewrite or secret/RBAC suppression has been added. The later [CVE exception decision](security-exceptions.md) excludes only the two remaining Spring MVC CVEs for the exact package/version, until 14 January 2027. Other release gates remain strict.
 
 CSRF handling, redirect profiling, URL validation, cache invalidation, timeouts, sensitive application logging, and backing-service authentication remain in the [findings register](findings.md). These changes do not claim to resolve them.
 
@@ -53,7 +53,7 @@ All three builds passed; all nine supplied Java tests passed. SHA-256 checks con
 | statistics | 63 | 2 | 0 |
 | redirect | 52 | 0 | 0 |
 
-Both Java images retain `CVE-2026-47884` and `CVE-2026-47890` in Spring MVC 6.2.19; Trivy lists 7.0.9 as the fix. Current tracked files pass Gitleaks with zero findings. Seven historical secret findings and nine critical generated Flux RBAC findings remain. No HIGH/CRITICAL Dockerfile findings remain. These changes have been verified locally; hosted CI has not yet run them.
+Both Java images retain `CVE-2026-47884` and `CVE-2026-47890` in Spring MVC 6.2.19; Trivy lists 7.0.9 as the fix. Current tracked files pass Gitleaks with zero findings. Seven historical secret findings and nine critical generated Flux RBAC findings remain. No HIGH/CRITICAL Dockerfile findings remain. [Hosted CI](https://github.com/rigamortus/swisscom-technical-interview/actions/runs/49648348312) subsequently passed validation and builds, with the expected secret-history, configuration, and Java vulnerability gates blocking publication. The later CVE exception is documented separately.
 
 The shortener returns 302 for anonymous requests to removed Actuator endpoints and 403 after login through error handling. Statistics returns 404. The checks require inaccessible endpoints, rather than assuming every framework returns the same status.
 

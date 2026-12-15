@@ -1,0 +1,13 @@
+# Local interview-demo risk acceptance. See docs/security-exceptions.md.
+# Applied only to the image vulnerability gate; full reports retain these CVEs.
+vulnerabilities:
+  - id: CVE-2026-47884
+    purls:
+      - pkg:maven/org.springframework/spring-webmvc@6.2.19
+    expired_at: 2027-01-14
+    statement: Temporary local-demo acceptance; Spring 7 migration is outside the agreed application-code scope.
+  - id: CVE-2026-47890
+    purls:
+      - pkg:maven/org.springframework/spring-webmvc@6.2.19
+    expired_at: 2027-01-14
+    statement: Temporary local-demo acceptance; Spring 7 migration is outside the agreed application-code scope.
