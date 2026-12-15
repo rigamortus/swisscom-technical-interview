@@ -58,8 +58,25 @@ Reports and SBOMs have seven-day retention, approved image transfers one day, an
 
 [The earlier hosted run](https://github.com/rigamortus/swisscom-technical-interview/actions/runs/49584527217) used the previous custom engine. Its [historical evidence](evidence/ci-first-run.json) remains intact: builds/scans succeeded, source checks blocked 20 findings, and image checks blocked 59/63/52 findings. Its 14 custom-engine tests have been deleted, not retained as current checks. The [local baseline image summary](evidence/local-image-scans.json) records the same blocking counts.
 
-Trivy reported no secret matches in those images despite the supplied credential defaults. This is a demonstrated detection gap, so the source detectors remain required. No image publishing success or green release is claimed. The later scoped CVE decision is recorded separately.
+Trivy reported no secret matches in those images despite the supplied credential defaults. This is a demonstrated detection gap, so the source detectors remain required. Those baseline runs did not publish images. The later scoped exceptions and first successful publication are recorded below.
 
 ## Targeted remediation
 
 [Security fixes](security-fixes.md) describes the dependency, credential, configuration, and image changes after baseline scanning. The full Git-history secret scan remains enabled: removing a current default does not erase historical findings. Only the seven original sample-credential fingerprints are excluded; new secret findings remain blocking. The two Flux checks are excluded only in the generated installation manifest. The two approved Spring MVC CVEs are excluded only for the exact affected package/version, with native expiry and unfiltered full reports. Application runtime credentials are supplied locally or through Kubernetes Secrets; builds do not need them in GitHub Secrets.
+
+## First verified publication
+
+[Run 49657838114](https://github.com/rigamortus/swisscom-technical-interview/actions/runs/49657838114) completed successfully for source revision `57632e04779a258a9bcee934cd867f9c913228ec`. All eight jobs passed: source security, workflow/platform validation, three build/scan jobs, and three image publishers.
+
+1. Gitleaks scanned full Git history with exactly seven original sample-credential fingerprints excluded. A new credential fixture still failed locally.
+2. Native Trivy gates passed with the documented, scoped exceptions. Full vulnerability reports and native CycloneDX SBOMs were retained.
+3. Each publisher loaded the already-scanned image and pushed it to GHCR without rebuilding. All three images use tag `ci-49657838114-1`.
+4. Anonymous registry requests fetched each manifest by its immutable digest. The manifest content hash matched that digest, and its image configuration digest matched the image ID recorded by the build/scan job. Each downloaded release record points to the same source revision.
+
+| Service | Image repository |
+|---|---|
+| shortener | `ghcr.io/rigamortus/swisscom-technical-interview-shortener` |
+| statistics | `ghcr.io/rigamortus/swisscom-technical-interview-statistics` |
+| redirect | `ghcr.io/rigamortus/swisscom-technical-interview-redirect` |
+
+[The release record](evidence/first-published-release.json) contains the full immutable references, scanned image IDs, SBOM package counts, and verification results. Use the digest references for the upcoming Helm deployment. Registry manifests are accessible without credentials; image layers have not yet been pulled into Minikube, and no application deployment has been performed.

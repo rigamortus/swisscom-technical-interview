@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-15",
+  "runId": 49657838114,
+  "url": "https://github.com/rigamortus/swisscom-technical-interview/actions/runs/49657838114",
+  "sourceRevision": "57632e04779a258a9bcee934cd867f9c913228ec",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "name": "Source security gate",
+      "conclusion": "success"
+    },
+    {
+      "name": "Validate platform and workflow",
+      "conclusion": "success"
+    },
+    {
+      "name": "Build and scan (redirect)",
+      "conclusion": "success"
+    },
+    {
+      "name": "Build and scan (statistics)",
+      "conclusion": "success"
+    },
+    {
+      "name": "Build and scan (shortener)",
+      "conclusion": "success"
+    },
+    {
+      "name": "Publish approved images (statistics)",
+      "conclusion": "success"
+    },
+    {
+      "name": "Publish approved images (redirect)",
+      "conclusion": "success"
+    },
+    {
+      "name": "Publish approved images (shortener)",
+      "conclusion": "success"
+    }
+  ],
+  "images": [
+    {
+      "service": "shortener",
+      "image": "ghcr.io/rigamortus/swisscom-technical-interview-shortener@sha256:b427d4f3bf75e68e70aa5a608ca2794000d2ec650e4653264c0a4861d560a244",
+      "tag": "ci-49657838114-1",
+      "sourceRevision": "57632e04779a258a9bcee934cd867f9c913228ec",
+      "scannedImageId": "sha256:12e0f19d160e84e3bcbfcd71581e5bc107f92f663e3f0a33c4eedae946100922",
+      "registryConfigMatchesScannedImage": true,
+      "registryManifestDigestVerified": true,
+      "anonymousManifestAccessVerified": true,
+      "sbomComponents": 225
+    },
+    {
+      "service": "statistics",
+      "image": "ghcr.io/rigamortus/swisscom-technical-interview-statistics@sha256:2644d2c7049ae0a8592b6b075e9cbfde99530a55a6c61040ecc84d5e8f005571",
+      "tag": "ci-49657838114-1",
+      "sourceRevision": "57632e04779a258a9bcee934cd867f9c913228ec",
+      "scannedImageId": "sha256:9566d1c3adc69d6279f4e9e489be587d073c6bc0703eef45930d16bac5a98e3d",
+      "registryConfigMatchesScannedImage": true,
+      "registryManifestDigestVerified": true,
+      "anonymousManifestAccessVerified": true,
+      "sbomComponents": 217
+    },
+    {
+      "service": "redirect",
+      "image": "ghcr.io/rigamortus/swisscom-technical-interview-redirect@sha256:ccbabe004dd3be879d0f9a6c7aeafb45933b75a013faf0ab06c36e329da05ec8",
+      "tag": "ci-49657838114-1",
+      "sourceRevision": "57632e04779a258a9bcee934cd867f9c913228ec",
+      "scannedImageId": "sha256:f06aa52959c7867a796c2cf3c6a6b8a5d04d73fe10f6d11bd4ab54516861795f",
+      "registryConfigMatchesScannedImage": true,
+      "registryManifestDigestVerified": true,
+      "anonymousManifestAccessVerified": true,
+      "sbomComponents": 27
+    }
+  ],
+  "secretExceptionScope": "Only seven exact original sample-credential fingerprints; full Git history remains scanned",
+  "nativeTrivyExceptions": "Two Spring MVC CVEs for exact package/version, plus two check IDs only in the generated Flux manifest; expiry 2027-01-14",
+  "nativeGitleaksExpiry": "Manual review by 2027-01-14",
+  "newCredentialFixtureRejected": true,
+  "deploymentPerformed": false,
+  "verificationLimit": "Anonymous manifests were downloaded and verified; image layers have not yet been pulled into Minikube."
+}
