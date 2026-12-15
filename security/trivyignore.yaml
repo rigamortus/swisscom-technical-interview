@@ -1,5 +1,5 @@
 # Local interview-demo risk acceptance. See docs/security-exceptions.md.
-# Applied only to the image vulnerability gate; full reports retain these CVEs.
+# Applied to image/configuration gates; full reports retain all findings.
 vulnerabilities:
   - id: CVE-2026-47884
     purls:
@@ -11,3 +11,14 @@ vulnerabilities:
       - pkg:maven/org.springframework/spring-webmvc@6.2.19
     expired_at: 2027-01-14
     statement: Temporary local-demo acceptance; Spring 7 migration is outside the agreed application-code scope.
+misconfigurations:
+  - id: KSV-0041
+    paths:
+      - clusters/assessment/flux-system/gotk-components.yaml
+    expired_at: 2027-01-14
+    statement: Generated Flux controller Secret-read permissions accepted for the single-user local demo.
+  - id: KSV-0046
+    paths:
+      - clusters/assessment/flux-system/gotk-components.yaml
+    expired_at: 2027-01-14
+    statement: Generated Flux API resource wildcards accepted for the single-user local demo.

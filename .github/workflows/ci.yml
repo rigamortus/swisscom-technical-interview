@@ -60,6 +60,7 @@ jobs:
         if: ${{ !cancelled() && steps.configuration.outcome == 'success' }}
         run: |
           .tools/bin/trivy convert --quiet --severity HIGH,CRITICAL --exit-code 1 \
+            --ignorefile security/trivyignore.yaml \
             --format template --template '@security/report.tpl' .artifacts/raw/configuration.json
       - name: Retain sanitized source evidence even when the gate blocks
         if: always()
