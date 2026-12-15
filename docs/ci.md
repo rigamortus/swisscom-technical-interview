@@ -48,7 +48,20 @@ python3 scripts/security-gate.py --scope source \
 
 Full local image checks additionally require Java 17/Maven-wrapper access and Docker; they use the same [build script](../scripts/build-scan-image.sh). GitHub Actions supplies Java through its pinned setup action. Reports appear as run artifacts, with seven-day retention; approved image transfers use one-day retention and release records 30 days. Run history is under the repository's Actions tab.
 
-Live run results and any remaining blockers will be recorded after the first execution. No green pipeline, successful image publication, or release exception is claimed before that verification.
+## Verified hosted run
+
+[CI run 49584527217](https://github.com/rigamortus/swisscom-technical-interview/actions/runs/49584527217) executed commit `c508f7f443144fcb969652c646c438a47413b4d6` on GitHub's hosted runners. [Machine-readable evidence](evidence/ci-first-run.json) records the job results and image identities.
+
+- Platform/workflow validation and all 14 release-control tests passed.
+- All three supplied build/test/image-scan/SBOM steps passed. The nine supplied shortener tests passed; statistics and redirect have no project tests, so their successful test commands establish buildability rather than new test coverage.
+- The source gate rejected 20 findings: seven credential locations and thirteen HIGH/CRITICAL configuration findings.
+- Image gates rejected 59 findings for shortener, 63 for statistics, and 52 for redirect. These are finding instances, not a count of unique CVEs across the whole system.
+- Sanitized source and image reports were retained, along with SBOMs containing 242, 235, and 27 components respectively. The four expected evidence artifacts exist; no approved-image or release artifact was created.
+- There were no unexpected execution failures. GitHub marks the run as failed because the gates returned failure, which is the intended rejection of this supplied baseline.
+
+The GHCR publishing job was skipped. Its gated code path is implemented but has not been exercised end to end; no image publication, deployment, green release, or exception approval is claimed. To proceed toward a local-demo release, review the actual findings and explicitly agree scoped, time-limited exceptions or separately authorize remediation. The exception file remains empty.
+
+The follow-up commit only records documentation/evidence and uses GitHub's documented skip instruction to avoid rebuilding unchanged images. The verified run remains linked above; its failed security checks have not been hidden or reclassified. Code, policy, scanner, or deployment changes require normal CI execution.
 
 ## GitHub authorization prerequisite
 
@@ -61,6 +74,18 @@ gh auth status
 gh auth refresh -h github.com -s workflow
 ```
 
-Authorize the `rigamortus` account. This is GitHub permission for the workflow file, separate from the assistant's shell approval setting. It does not create an image-release exception. The CI commit is prepared locally; GitHub Actions execution cannot be claimed until publication succeeds.
+Authorize the `rigamortus` account. This is GitHub permission for the workflow file, separate from the assistant's shell approval setting. It does not create an image-release exception. The owner subsequently granted workflow scope and publication succeeded. Hosted execution results are verified separately below; granting GitHub scope does not approve any security findings.
 
 The first local image scan downloaded the Java index database but exceeded Trivy's default five-minute analysis timeout before completing. Image scans now use an explicit 15-minute timeout inside the 35-minute CI job budget. Failed or incomplete scans produce no release approval; subsequent checks reuse the cached index.
+
+## Local image-scan evidence
+
+All three original baseline images completed Trivy analysis once the Java index was cached. With no exceptions, their gates block publication:
+
+| Image | HIGH | CRITICAL | Blocking findings |
+|---|---:|---:|---:|
+| shortener | 47 | 12 | 59 |
+| statistics | 52 | 11 | 63 |
+| redirect | 48 | 4 | 52 |
+
+These are scanner findings in the exact local image IDs, not proof of exploitability or hosted-CI results. The [local scan summary](evidence/local-image-scans.json) records identity and counts; fresh CI images/databases may differ. Trivy reported zero secret matches in these images despite the known credential defaults. Therefore image secret scanning alone is not sufficient: the source-history detectors remain required and detect the supplied defaults. Do not interpret zero image matches as proof that no credentials are embedded.

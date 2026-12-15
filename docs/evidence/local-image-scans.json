@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-15",
+  "type": "local baseline image scans, not hosted CI results",
+  "images": {
+    "shortener": {
+      "imageID": "sha256:32e6412d6f1b7f1ac3cdea31584d9ab1918c217a120f15ca89e8de3f7acc0a8b",
+      "vulnerabilityCounts": {
+        "MEDIUM": 295,
+        "LOW": 23,
+        "HIGH": 47,
+        "CRITICAL": 12,
+        "UNKNOWN": 6
+      },
+      "secretFindings": 0,
+      "blockedFindings": 59,
+      "gateAllowed": false
+    },
+    "statistics": {
+      "imageID": "sha256:a89f7976637799196282498200a7b9b63788e6ca7b97bef8b72bb6fcb2293a3d",
+      "vulnerabilityCounts": {
+        "MEDIUM": 303,
+        "LOW": 24,
+        "HIGH": 52,
+        "CRITICAL": 11,
+        "UNKNOWN": 6
+      },
+      "secretFindings": 0,
+      "blockedFindings": 63,
+      "gateAllowed": false
+    },
+    "redirect": {
+      "imageID": "sha256:cc508461c617908f983f799ff321e7e3d9b374b247568202bb337158b7a7cff9",
+      "vulnerabilityCounts": {
+        "HIGH": 48,
+        "CRITICAL": 4,
+        "MEDIUM": 57,
+        "LOW": 4,
+        "UNKNOWN": 5
+      },
+      "secretFindings": 0,
+      "blockedFindings": 52,
+      "gateAllowed": false
+    }
+  }
+}

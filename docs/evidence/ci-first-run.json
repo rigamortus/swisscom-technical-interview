@@ -1,0 +1,64 @@
+{
+  "runID": 49584527217,
+  "url": "https://github.com/rigamortus/swisscom-technical-interview/actions/runs/49584527217",
+  "sourceRevision": "c508f7f443144fcb969652c646c438a47413b4d6",
+  "conclusion": "failure",
+  "unexpectedExecutionFailures": [],
+  "gateTests": 14,
+  "artifacts": [
+    "evidence-statistics",
+    "evidence-redirect",
+    "evidence-shortener",
+    "source-security"
+  ],
+  "services": {
+    "shortener": {
+      "buildTestScanStep": "success",
+      "gateAllowed": false,
+      "blocked": 59,
+      "vulnerabilityCounts": {
+        "MEDIUM": 295,
+        "LOW": 23,
+        "HIGH": 47,
+        "CRITICAL": 12,
+        "UNKNOWN": 6
+      },
+      "sbomComponents": 242,
+      "imageID": "sha256:569e3691a7442f47bc9fc2dc8c4688c915b0d6ff40b12d7f398848fba59eabd5"
+    },
+    "statistics": {
+      "buildTestScanStep": "success",
+      "gateAllowed": false,
+      "blocked": 63,
+      "vulnerabilityCounts": {
+        "MEDIUM": 303,
+        "LOW": 24,
+        "HIGH": 52,
+        "CRITICAL": 11,
+        "UNKNOWN": 6
+      },
+      "sbomComponents": 235,
+      "imageID": "sha256:c05cae310874ba3e272564ac03b517468be0c3c080a8da6e0aeb1a33b97bddb4"
+    },
+    "redirect": {
+      "buildTestScanStep": "success",
+      "gateAllowed": false,
+      "blocked": 52,
+      "vulnerabilityCounts": {
+        "HIGH": 48,
+        "CRITICAL": 4,
+        "MEDIUM": 57,
+        "LOW": 4,
+        "UNKNOWN": 5
+      },
+      "sbomComponents": 27,
+      "imageID": "sha256:213f0552ee22208170efe7e14c7b508dca0f8db8f933513af5fde0ad24c6587a"
+    }
+  },
+  "publication": "skipped by failing gates",
+  "source": {
+    "allowed": false,
+    "blocked": 20,
+    "warnings": 18
+  }
+}

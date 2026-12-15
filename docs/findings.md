@@ -1,6 +1,6 @@
 # Initial findings register
 
-Source/configuration review: 15 December 2026. All findings are open. Severity is preliminary and depends on effective exposure; no dynamic exploit or vulnerability scan has been claimed. The runtime smoke check separately confirmed the management/profiling endpoint exposure and stale-cache behaviour described below. Line references refer to the unchanged supplied files.
+Source/configuration review: 15 December 2026. All findings are open. Severity is preliminary and depends on effective exposure; no dynamic exploit is claimed. Gitleaks and Trivy source/configuration/image scans have now run locally and in [hosted CI](ci.md#verified-hosted-run); their findings block publication, with no exceptions approved. The runtime smoke check separately confirmed the management/profiling endpoint exposure and stale-cache behaviour described below. Line references refer to the unchanged supplied files.
 
 The application owner handles source/dependency remediation. Platform work mitigates deployment exposure where possible. A production release is blocked by unresolved high-risk findings unless its release policy permits a specific, reviewed, time-limited exception. Local-demo exceptions must identify a reason, owner, expiry, compensating controls, and follow-up; this register does not itself approve exceptions.
 
