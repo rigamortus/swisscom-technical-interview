@@ -1,0 +1,89 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: postgres}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: postgres, app.kubernetes.io/part-of: url-shortener}
+    spec:
+      serviceAccountName: assessment-runtime
+      automountServiceAccountToken: false
+      securityContext:
+        {{- include "assessment.podSecurity" 70 | nindent 8 }}
+      containers:
+        - name: postgres
+          image: {{ .Values.images.postgres | quote }}
+          securityContext:
+            {{- include "assessment.containerSecurity" . | nindent 12 }}
+          ports: [{name: postgres, containerPort: 5432}]
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+          env:
+            - {name: POSTGRES_USER, value: postgres}
+            - {name: PGDATA, value: /var/lib/postgresql/data/pgdata}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.credentialsName }}, key: postgres-admin-password}
+            {{- range $role := list "shortener" "statistics" "keycloak" }}
+            - name: {{ $role | upper }}_DB_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: {{ $.Values.credentialsName }}, key: {{ $role }}-db-password}
+            {{- end }}
+          startupProbe:
+            exec: {command: [pg_isready, -h, "127.0.0.1", -U, postgres]}
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            exec: {command: [pg_isready, -h, "127.0.0.1", -U, postgres]}
+          livenessProbe:
+            tcpSocket: {port: postgres}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql/data}
+            - {name: socket, mountPath: /var/run/postgresql}
+            - {name: tmp, mountPath: /tmp}
+            - {name: init, mountPath: /docker-entrypoint-initdb.d, readOnly: true}
+      volumes:
+        - {name: data, persistentVolumeClaim: {claimName: postgres-data}}
+        - {name: socket, emptyDir: {}}
+        - {name: tmp, emptyDir: {}}
+        - name: init
+          configMap: {name: database-init}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+spec:
+  clusterIP: None
+  selector: {app.kubernetes.io/name: postgres}
+  ports: [{name: postgres, port: 5432, targetPort: postgres}]
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: database-init
+data:
+  01-databases.sh: |
+    #!/bin/sh
+    set -eu
+    # psql quotes password variables as SQL literals; no values enter Git.
+    psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname postgres \
+      --set=shortener_password="$SHORTENER_DB_PASSWORD" \
+      --set=statistics_password="$STATISTICS_DB_PASSWORD" \
+      --set=keycloak_password="$KEYCLOAK_DB_PASSWORD" <<'SQL'
+    CREATE ROLE shortener LOGIN PASSWORD :'shortener_password' NOSUPERUSER NOCREATEDB NOCREATEROLE;
+    CREATE ROLE statistics LOGIN PASSWORD :'statistics_password' NOSUPERUSER NOCREATEDB NOCREATEROLE;
+    CREATE ROLE keycloak LOGIN PASSWORD :'keycloak_password' NOSUPERUSER NOCREATEDB NOCREATEROLE;
+    CREATE DATABASE shortener OWNER shortener;
+    CREATE DATABASE statistics OWNER statistics;
+    CREATE DATABASE keycloak OWNER keycloak;
+    REVOKE CONNECT ON DATABASE shortener FROM PUBLIC;
+    REVOKE CONNECT ON DATABASE statistics FROM PUBLIC;
+    REVOKE CONNECT ON DATABASE keycloak FROM PUBLIC;
+    SQL

@@ -23,12 +23,16 @@ jobs:
         with:
           persist-credentials: false
       - run: bash scripts/install-ci-tools.sh actionlint
+      - run: bash scripts/install-platform-tools.sh helm
       - name: Validate workflow, scripts, and manifests
         run: |
           .tools/bin/actionlint
           for script in scripts/*.sh; do bash -n "$script"; done
           kubectl kustomize platform/core > /tmp/platform.yaml
           kubectl kustomize clusters/assessment > /tmp/cluster.yaml
+          .tools/bin/helm lint charts/shortener
+          .tools/bin/helm template url-shortener charts/shortener --namespace robb-quokka-prod > /tmp/application.yaml
+          kubectl kustomize platform/application > /tmp/application-release.yaml
 
   source-security:
     name: Source security gate

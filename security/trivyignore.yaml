@@ -12,6 +12,12 @@ vulnerabilities:
     expired_at: 2027-01-14
     statement: Temporary local-demo acceptance; Spring 7 migration is outside the agreed application-code scope.
 misconfigurations:
+  - id: KSV-0109
+    paths:
+      - charts/shortener/templates/postgres.yaml
+      - charts/shortener/templates/bootstrap.yaml
+    expired_at: 2027-01-14
+    statement: False positive; these ConfigMaps contain initialization scripts referencing runtime environment variables, not credential values. Gitleaks remains active.
   - id: KSV-0041
     paths:
       - clusters/assessment/flux-system/gotk-components.yaml

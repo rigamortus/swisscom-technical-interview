@@ -1,0 +1,83 @@
+{{- range $name, $app := .Values.apps }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector:
+    matchLabels: {app.kubernetes.io/name: {{ $name }}}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: {{ $name }}, app.kubernetes.io/part-of: url-shortener}
+    spec:
+      serviceAccountName: assessment-runtime
+      automountServiceAccountToken: false
+      securityContext:
+        {{- include "assessment.podSecurity" 10001 | nindent 8 }}
+      containers:
+        - name: {{ $name }}
+          image: {{ $app.image | quote }}
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            {{- include "assessment.containerSecurity" . | nindent 12 }}
+          ports: [{name: http, containerPort: {{ $app.port }}}]
+          resources:
+            {{- toYaml $app.resources | nindent 12 }}
+          env:
+            {{- if ne $name "redirect" }}
+            - {name: JAVA_TOOL_OPTIONS, value: "-Xms64m -Xmx256m"}
+            - {name: SPRING_DATASOURCE_URL, value: "jdbc:postgresql://postgres:5432/{{ $name }}"}
+            - {name: SPRING_DATASOURCE_USERNAME, value: {{ $name }}}
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: {{ $.Values.credentialsName }}, key: {{ $name }}-db-password}
+            {{- end }}
+            {{- if eq $name "shortener" }}
+            - name: KEYCLOAK_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef: {name: {{ $.Values.credentialsName }}, key: keycloak-client-secret}
+            - {name: KEYCLOAK_URL, value: "keycloak:8080"}
+            - {name: KEYCLOAK_PUBLIC_URL, value: {{ trimPrefix "http://" (trimSuffix "/auth" $.Values.public.keycloak) | quote }}}
+            - {name: SERVER_FORWARD_HEADERS_STRATEGY, value: framework}
+            {{- else if eq $name "statistics" }}
+            - {name: KAFKA_URL, value: "kafka:9092"}
+            {{- else if eq $name "redirect" }}
+            - {name: SERVICE_URL, value: "http://shortener:8080/retrieve/"}
+            - {name: KAFKA_BROKER, value: "kafka:9092"}
+            - {name: REDIS_URL, value: "redis:6379"}
+            {{- end }}
+          startupProbe:
+            tcpSocket: {port: http}
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            {{- if eq $name "redirect" }}
+            tcpSocket: {port: http}
+            {{- else }}
+            httpGet: {path: /actuator/health/readiness, port: http}
+            {{- end }}
+            periodSeconds: 5
+          livenessProbe:
+            {{- if eq $name "redirect" }}
+            tcpSocket: {port: http}
+            {{- else }}
+            httpGet: {path: /actuator/health/liveness, port: http}
+            {{- end }}
+            periodSeconds: 15
+          volumeMounts: [{name: tmp, mountPath: /tmp}]
+      volumes: [{name: tmp, emptyDir: {}}]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+spec:
+  selector: {app.kubernetes.io/name: {{ $name }}}
+  ports: [{name: http, port: {{ $app.port }}, targetPort: http}]
+{{- end }}

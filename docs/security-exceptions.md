@@ -21,3 +21,14 @@ The native [`.gitleaksignore`](../.gitleaksignore) lists exactly seven original 
 The two Flux check IDs are `KSV-0041` (a ClusterRole can access Secrets) and `KSV-0046` (a ClusterRole uses wildcard resource permissions). Together they produce nine findings in the generated Flux installation manifest. All eight wildcard findings here concern Flux API groups, not every Kubernetes API group. Separately, the generated `cluster-reconciler-flux-system` binding grants `cluster-admin` to the Helm and Kustomize controllers. The generated controller permissions are accepted temporarily for this single-user, local Minikube demonstration. This does not resolve the underlying permissions risk; shared production clusters need a separate least-privilege review.
 
 Local native-CLI verification passed: all three current image gates accept the scoped exceptions; a new CVE, a different package, a different version, expired exceptions, and the same reports without exceptions still reject. Configuration verification also confirms that the two checks reject application manifests and expired exceptions, while accepting the generated Flux manifest. Full scanner reports remain unchanged.
+
+
+## Backing-service intake decision
+
+On 15 December 2026, the owner explicitly selected option 1: accept only the recorded vendor-image findings for the local interview demo until 14 January 2027. The [intake record](evidence/backing-image-review.json) lists all 55 HIGH/CRITICAL entries and the four exact image digests. This is a manual deployment-intake decision, not an exemption for future vendor images/findings or a passing CI image scan of these dependencies. Existing source and application image gates stay active. No application logic is changed and no paid services are introduced. The operator owns review before expiry or another promotion; shared production use is not approved.
+
+The chart limits exposure with default-deny policies, explicit service-to-service flows, non-root users, read-only root filesystems, no service-account tokens, and internal-only Services. PostgreSQL's vulnerable `gosu` binary is not used by the non-root deployment. These measures reduce exposure; they do not fix the reported vulnerabilities.
+
+## ConfigMap script false positives
+
+Trivy KSV-0109 mistakes password-variable references in the PostgreSQL and Keycloak initialization scripts for stored credential values. Code inspection confirms these ConfigMaps contain no password values. The native ignore entry covers only `charts/shortener/templates/postgres.yaml` and `charts/shortener/templates/bootstrap.yaml`, expires on 14 January 2027, and leaves Gitleaks active. This is false-positive triage rather than acceptance of an embedded credential.

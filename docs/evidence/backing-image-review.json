@@ -1,0 +1,446 @@
+{
+  "date": "2026-12-15",
+  "releaseDisposition": "Owner-approved temporary local-demo acceptance",
+  "images": [
+    {
+      "service": "postgres",
+      "image": "postgres:15.20-alpine@sha256:d8b7ec839863b06e7767043b78fe457abac4a467d515669f33db72fa6a232f0d",
+      "imageId": "sha256:d8b7ec839863b06e7767043b78fe457abac4a467d515669f33db72fa6a232f0d",
+      "counts": {
+        "UNKNOWN": 13,
+        "CRITICAL": 1,
+        "HIGH": 25,
+        "MEDIUM": 31,
+        "LOW": 3
+      },
+      "findings": [
+        {
+          "VulnerabilityID": "CVE-2025-68121",
+          "Severity": "CRITICAL",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.24.6",
+          "FixedVersion": "1.24.13, 1.25.7, 1.26.0-rc.3"
+        },
+        {
+          "VulnerabilityID": "CVE-2025-61726",
+          "Severity": "HIGH",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.24.6",
+          "FixedVersion": "1.24.12, 1.25.6"
+        },
+        {
+          "VulnerabilityID": "CVE-2025-61729",
+          "Severity": "HIGH",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.24.6",
+          "FixedVersion": "1.24.11, 1.25.5"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-111943",
+          "Severity": "HIGH",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.24.6",
+          "FixedVersion": "1.26.10, 1.27.3"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-25679",
+          "Severity": "HIGH",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.24.6",
+          "FixedVersion": "1.25.8, 1.26.1"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-27145",
+          "Severity": "HIGH",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.24.6",
+          "FixedVersion": "1.25.11, 1.26.4"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-32280",
+          "Severity": "HIGH",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.24.6",
+          "FixedVersion": "1.25.9, 1.26.2"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-32281",
+          "Severity": "HIGH",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.24.6",
+          "FixedVersion": "1.25.9, 1.26.2"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-32283",
+          "Severity": "HIGH",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.24.6",
+          "FixedVersion": "1.25.9, 1.26.2"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-33811",
+          "Severity": "HIGH",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.24.6",
+          "FixedVersion": "1.25.10, 1.26.3"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-33814",
+          "Severity": "HIGH",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.24.6",
+          "FixedVersion": "1.25.10, 1.26.3"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-33818",
+          "Severity": "HIGH",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.24.6",
+          "FixedVersion": "1.25.13, 1.26.6, 1.27.0-rc.3"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-39820",
+          "Severity": "HIGH",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.24.6",
+          "FixedVersion": "1.25.10, 1.26.3"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-39821",
+          "Severity": "HIGH",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.24.6",
+          "FixedVersion": "1.25.13, 1.26.6, 1.27.0-rc.3"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-39822",
+          "Severity": "HIGH",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.24.6",
+          "FixedVersion": "1.25.12, 1.26.5, 1.27.0-rc.2"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-39836",
+          "Severity": "HIGH",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.24.6",
+          "FixedVersion": "1.25.10, 1.26.3"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-42499",
+          "Severity": "HIGH",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.24.6",
+          "FixedVersion": "1.25.10, 1.26.3"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-42504",
+          "Severity": "HIGH",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.24.6",
+          "FixedVersion": "1.25.11, 1.26.4"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-56853",
+          "Severity": "HIGH",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.24.6",
+          "FixedVersion": "1.25.13, 1.26.6, 1.27.0-rc.3"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-56858",
+          "Severity": "HIGH",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.24.6",
+          "FixedVersion": "1.25.13, 1.26.6, 1.27.0-rc.3"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-56859",
+          "Severity": "HIGH",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.24.6",
+          "FixedVersion": "1.25.13, 1.26.6, 1.27.0-rc.3"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-56860",
+          "Severity": "HIGH",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.24.6",
+          "FixedVersion": "1.25.13, 1.26.6, 1.27.0-rc.3"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-56862",
+          "Severity": "HIGH",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.24.6",
+          "FixedVersion": "1.25.13, 1.26.6, 1.27.0-rc.3"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-78667",
+          "Severity": "HIGH",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.24.6",
+          "FixedVersion": "1.26.9, 1.27.2"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-78669",
+          "Severity": "HIGH",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.24.6",
+          "FixedVersion": "1.26.9, 1.27.2"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-97031",
+          "Severity": "HIGH",
+          "PkgName": "stdlib",
+          "InstalledVersion": "v1.24.6",
+          "FixedVersion": "1.26.9, 1.27.2"
+        }
+      ]
+    },
+    {
+      "service": "redis",
+      "image": "redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+      "imageId": "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+      "counts": {
+        "HIGH": 7,
+        "MEDIUM": 11,
+        "LOW": 10
+      },
+      "findings": [
+        {
+          "VulnerabilityID": "CVE-2026-140044",
+          "Severity": "HIGH",
+          "PkgName": "busybox",
+          "InstalledVersion": "1.37.0-r20",
+          "FixedVersion": "1.37.0-r21"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-140044",
+          "Severity": "HIGH",
+          "PkgName": "busybox-binsh",
+          "InstalledVersion": "1.37.0-r20",
+          "FixedVersion": "1.37.0-r21"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-107494",
+          "Severity": "HIGH",
+          "PkgName": "libcrypto3",
+          "InstalledVersion": "3.5.9-r0",
+          "FixedVersion": "3.5.10-r0"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-124709",
+          "Severity": "HIGH",
+          "PkgName": "libcrypto3",
+          "InstalledVersion": "3.5.9-r0",
+          "FixedVersion": "3.5.9-r2"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-107494",
+          "Severity": "HIGH",
+          "PkgName": "libssl3",
+          "InstalledVersion": "3.5.9-r0",
+          "FixedVersion": "3.5.10-r0"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-124709",
+          "Severity": "HIGH",
+          "PkgName": "libssl3",
+          "InstalledVersion": "3.5.9-r0",
+          "FixedVersion": "3.5.9-r2"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-140044",
+          "Severity": "HIGH",
+          "PkgName": "ssl_client",
+          "InstalledVersion": "1.37.0-r20",
+          "FixedVersion": "1.37.0-r21"
+        }
+      ]
+    },
+    {
+      "service": "kafka",
+      "image": "apache/kafka:4.4.0@sha256:833b867a9585a141da455dc2b57431c65cbccb27f11c91f694444cca9f777e0f",
+      "imageId": "sha256:833b867a9585a141da455dc2b57431c65cbccb27f11c91f694444cca9f777e0f",
+      "counts": {
+        "CRITICAL": 1,
+        "HIGH": 20,
+        "MEDIUM": 22,
+        "LOW": 16
+      },
+      "findings": [
+        {
+          "VulnerabilityID": "CVE-2026-111497",
+          "Severity": "CRITICAL",
+          "PkgName": "brotli-libs",
+          "InstalledVersion": "1.2.0-r1",
+          "FixedVersion": "1.2.1-r0"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-140044",
+          "Severity": "HIGH",
+          "PkgName": "busybox",
+          "InstalledVersion": "1.37.0-r31",
+          "FixedVersion": "1.37.0-r32"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-140044",
+          "Severity": "HIGH",
+          "PkgName": "busybox-binsh",
+          "InstalledVersion": "1.37.0-r31",
+          "FixedVersion": "1.37.0-r32"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-107494",
+          "Severity": "HIGH",
+          "PkgName": "libcrypto3",
+          "InstalledVersion": "3.5.9-r0",
+          "FixedVersion": "3.5.10-r0"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-124709",
+          "Severity": "HIGH",
+          "PkgName": "libcrypto3",
+          "InstalledVersion": "3.5.9-r0",
+          "FixedVersion": "3.5.9-r2"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-113351",
+          "Severity": "HIGH",
+          "PkgName": "libexpat",
+          "InstalledVersion": "2.8.5-r0",
+          "FixedVersion": "2.10.0-r0"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-115506",
+          "Severity": "HIGH",
+          "PkgName": "libexpat",
+          "InstalledVersion": "2.8.5-r0",
+          "FixedVersion": "2.10.0-r0"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-117610",
+          "Severity": "HIGH",
+          "PkgName": "libexpat",
+          "InstalledVersion": "2.8.5-r0",
+          "FixedVersion": "2.10.0-r0"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-118370",
+          "Severity": "HIGH",
+          "PkgName": "libexpat",
+          "InstalledVersion": "2.8.5-r0",
+          "FixedVersion": "2.10.0-r0"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-77214",
+          "Severity": "HIGH",
+          "PkgName": "libexpat",
+          "InstalledVersion": "2.8.5-r0",
+          "FixedVersion": "2.9.0-r0"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-109908",
+          "Severity": "HIGH",
+          "PkgName": "libfontenc",
+          "InstalledVersion": "1.1.9-r0",
+          "FixedVersion": "1.1.10-r0"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-107494",
+          "Severity": "HIGH",
+          "PkgName": "libssl3",
+          "InstalledVersion": "3.5.9-r0",
+          "FixedVersion": "3.5.10-r0"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-124709",
+          "Severity": "HIGH",
+          "PkgName": "libssl3",
+          "InstalledVersion": "3.5.9-r0",
+          "FixedVersion": "3.5.9-r2"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-107891",
+          "Severity": "HIGH",
+          "PkgName": "musl",
+          "InstalledVersion": "1.2.6-r2",
+          "FixedVersion": "1.2.6-r3"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-107891",
+          "Severity": "HIGH",
+          "PkgName": "musl-utils",
+          "InstalledVersion": "1.2.6-r2",
+          "FixedVersion": "1.2.6-r3"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-107494",
+          "Severity": "HIGH",
+          "PkgName": "openssl",
+          "InstalledVersion": "3.5.9-r0",
+          "FixedVersion": "3.5.10-r0"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-124709",
+          "Severity": "HIGH",
+          "PkgName": "openssl",
+          "InstalledVersion": "3.5.9-r0",
+          "FixedVersion": "3.5.9-r2"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-140044",
+          "Severity": "HIGH",
+          "PkgName": "ssl_client",
+          "InstalledVersion": "1.37.0-r31",
+          "FixedVersion": "1.37.0-r32"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-106451",
+          "Severity": "HIGH",
+          "PkgName": "at.yawk.lz4:lz4-java",
+          "InstalledVersion": "1.11.2",
+          "FixedVersion": "1.11.4"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-108106",
+          "Severity": "HIGH",
+          "PkgName": "org.xerial.snappy:snappy-java",
+          "InstalledVersion": "1.1.10.7",
+          "FixedVersion": "1.1.10.9"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-93451",
+          "Severity": "HIGH",
+          "PkgName": "org.xerial.snappy:snappy-java",
+          "InstalledVersion": "1.1.10.7",
+          "FixedVersion": "1.1.10.9"
+        }
+      ]
+    },
+    {
+      "service": "keycloak",
+      "image": "quay.io/keycloak/keycloak:26.8.3@sha256:d4b6ba7b426d96b94d4b47d631d6eaa435c86a4857785491522aec92c51bc222",
+      "imageId": "sha256:d4b6ba7b426d96b94d4b47d631d6eaa435c86a4857785491522aec92c51bc222",
+      "counts": {
+        "MEDIUM": 30,
+        "LOW": 32,
+        "HIGH": 1
+      },
+      "findings": [
+        {
+          "VulnerabilityID": "CVE-2026-91403",
+          "Severity": "HIGH",
+          "PkgName": "java-21-openjdk-headless",
+          "InstalledVersion": "1:21.0.13.1.2-1.2.el9",
+          "FixedVersion": null
+        }
+      ]
+    }
+  ],
+  "approvedBy": "rigamortus",
+  "approvalReference": "Explicit instruction: go option 1",
+  "expires": "2027-01-14",
+  "scope": "Only the recorded findings in these four exact image digests; not production approval"
+}

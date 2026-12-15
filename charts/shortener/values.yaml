@@ -1,0 +1,46 @@
+credentialsName: assessment-credentials
+storage:
+  className: standard
+  postgres: 2Gi
+  kafka: 1Gi
+public:
+  application: http://shortener.test
+  keycloak: http://auth.shortener.test/auth
+# Upstream patch versions pinned to the inspected registry digests.
+images:
+  postgres: postgres:15.20-alpine@sha256:d8b7ec839863b06e7767043b78fe457abac4a467d515669f33db72fa6a232f0d
+  redis: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+  kafka: apache/kafka:4.4.0@sha256:833b867a9585a141da455dc2b57431c65cbccb27f11c91f694444cca9f777e0f
+  keycloak: quay.io/keycloak/keycloak:26.8.3@sha256:d4b6ba7b426d96b94d4b47d631d6eaa435c86a4857785491522aec92c51bc222
+apps:
+  shortener:
+    image: ghcr.io/rigamortus/swisscom-technical-interview-shortener@sha256:b427d4f3bf75e68e70aa5a608ca2794000d2ec650e4653264c0a4861d560a244
+    port: 8080
+    resources:
+      requests: {cpu: 100m, memory: 192Mi}
+      limits: {cpu: 500m, memory: 512Mi}
+  statistics:
+    image: ghcr.io/rigamortus/swisscom-technical-interview-statistics@sha256:2644d2c7049ae0a8592b6b075e9cbfde99530a55a6c61040ecc84d5e8f005571
+    port: 8080
+    resources:
+      requests: {cpu: 100m, memory: 192Mi}
+      limits: {cpu: 500m, memory: 512Mi}
+  redirect:
+    image: ghcr.io/rigamortus/swisscom-technical-interview-redirect@sha256:ccbabe004dd3be879d0f9a6c7aeafb45933b75a013faf0ab06c36e329da05ec8
+    port: 8081
+    resources:
+      requests: {cpu: 50m, memory: 32Mi}
+      limits: {cpu: 250m, memory: 128Mi}
+# Only these same-namespace application connections are permitted.
+connections:
+  - {from: shortener, to: postgres, port: 5432}
+  - {from: statistics, to: postgres, port: 5432}
+  - {from: keycloak, to: postgres, port: 5432}
+  - {from: redirect, to: redis, port: 6379}
+  - {from: redirect, to: shortener, port: 8080}
+  - {from: redirect, to: kafka, port: 9092}
+  - {from: statistics, to: kafka, port: 9092}
+  - {from: kafka-init, to: kafka, port: 9092}
+  - {from: kafka, to: kafka, port: 9093}
+  - {from: shortener, to: keycloak, port: 8080}
+  - {from: keycloak-init, to: keycloak, port: 8080}
