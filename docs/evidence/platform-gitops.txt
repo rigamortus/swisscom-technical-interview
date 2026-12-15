@@ -1,0 +1,45 @@
+NAME       	REVISION          	SUSPENDED	READY	MESSAGE
+flux-system	main@sha1:b98d3d47	False    	True 	stored artifact for revision 'main@sha1:b98d3d47'
+NAME         	REVISION          	SUSPENDED	READY	MESSAGE
+flux-system  	main@sha1:b98d3d47	False    	True 	Applied revision: main@sha1:b98d3d47
+platform-core	main@sha1:b98d3d47	False    	True 	Applied revision: main@sha1:b98d3d47
+gitrepository.source.toolkit.fluxcd.io/flux-system condition met
+kustomization.kustomize.toolkit.fluxcd.io/flux-system condition met
+kustomization.kustomize.toolkit.fluxcd.io/platform-core condition met
+configmap/reconciliation-proof patched
+► annotating GitRepository flux-system in flux-system namespace
+✔ GitRepository annotated
+◎ waiting for GitRepository reconciliation
+✔ fetched revision main@sha1:b98d3d47b784916f4bdbc01a87d4a24dfd357ba9
+► annotating Kustomization platform-core in flux-system namespace
+✔ Kustomization annotated
+◎ waiting for Kustomization reconciliation
+✔ applied revision main@sha1:b98d3d47b784916f4bdbc01a87d4a24dfd357ba9
+PASS GitOps source and both Kustomizations Ready; manual drift corrected to Flux.
+flux: v2.10.2
+distribution: flux-v2.10.2
+helm-controller: v1.7.3
+kustomize-controller: v1.10.3
+source-controller: v1.10.3
+► checking prerequisites
+✔ Kubernetes 1.35.1 >=1.35.0-0
+► checking version in cluster
+✔ distribution: flux-v2.10.2
+✔ bootstrapped: true
+► checking controllers
+✔ helm-controller: deployment ready
+► ghcr.io/fluxcd/helm-controller:v1.7.3
+✔ kustomize-controller: deployment ready
+► ghcr.io/fluxcd/kustomize-controller:v1.10.3
+✔ source-controller: deployment ready
+► ghcr.io/fluxcd/source-controller:v1.10.3
+► checking crds
+✔ buckets.source.toolkit.fluxcd.io/v1
+✔ externalartifacts.source.toolkit.fluxcd.io/v1
+✔ gitrepositories.source.toolkit.fluxcd.io/v1
+✔ helmcharts.source.toolkit.fluxcd.io/v1
+✔ helmreleases.helm.toolkit.fluxcd.io/v2
+✔ helmrepositories.source.toolkit.fluxcd.io/v1
+✔ kustomizations.kustomize.toolkit.fluxcd.io/v1
+✔ ocirepositories.source.toolkit.fluxcd.io/v1
+✔ all checks passed

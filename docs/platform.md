@@ -27,6 +27,14 @@ kubectl --context=swisscom-assessment get pods -A
 
 The CNI is installed using Minikube's `--cni=calico` integration, not maintained separately by Flux. Record its actual image versions in verification evidence when the cluster is ready. This keeps first bootstrap reproducible at the Minikube version level while leaving CNI patching coupled to Minikube; independently pinned CNI lifecycle management is a future improvement.
 
+## Assessment-node DNS
+
+Initial diagnosis found that Kubernetes service names resolved, but CoreDNS upstream queries to the node's Docker bridge resolver timed out. Direct pod queries to `1.1.1.1` and `8.8.8.8` succeeded. The bootstrap now runs [configure-assessment-dns.sh](../scripts/configure-assessment-dns.sh): it backs up the assessment node's original resolver file once, writes explicit upstreams from `versions.env`, and restarts that cluster's CoreDNS pods only when configuration changes.
+
+This changes `/etc/resolv.conf` inside the `swisscom-assessment` node container, not the laptop/WSL resolver or original profile. It does not alter the CoreDNS Corefile, introduce OIDC host aliases, or route internal service discovery to public DNS; Kubernetes internal names still resolve through the normal CoreDNS Kubernetes plugin. The chosen public upstreams suit this internet-connected demonstration. Corporate/VPN environments may require reachable approved resolvers instead; update and test those deliberately rather than editing host DNS.
+
+Rerun the start script when recreating or reconfiguring the profile; it includes this idempotent resolver setup. A manual `minikube start` alone does not guarantee restoration of bootstrap DNS settings after a reset.
+
 ## GitOps boundaries
 
 - Git URL: `https://github.com/rigamortus/swisscom-technical-interview`, branch `main`.
@@ -65,4 +73,16 @@ minikube start -p swisscom-assessment --keep-context
 
 Stopping saves local resources; Flux catches up when the profile starts again. Stopping is different from deleting. Do not delete the profile to stop it; hostpath data will need a separate backup/recovery procedure once stateful applications are deployed. GitOps pruning/deletion of a namespace is also potentially destructive after workloads and PVCs exist; review those changes as releases.
 
-The first live policy test passed all eight ingress/egress assertions; see [policy evidence](evidence/platform-network-policy.txt). The disposable test namespace was removed. Flux controller reconciliation and drift correction are the remaining checks for this checkpoint. Helm chart releases, Traefik routing, application deployments, CI/CD gates, monitoring, and recovery demonstrations are outside this foundation checkpoint.
+The first live policy test passed all eight ingress/egress assertions; see [policy evidence](evidence/platform-network-policy.txt). The disposable test namespace was removed. Flux Git synchronization and both Kustomizations subsequently became Ready, and the ConfigMap drift test passed. See [GitOps verification](evidence/platform-gitops.txt) and [foundation evidence](evidence/platform-foundation.json). Helm chart releases, Traefik routing, application deployments, CI/CD gates, monitoring, and recovery demonstrations are outside this foundation checkpoint.
+
+## Verified checkpoint
+
+- The assessment node is Ready with Calico v3.31.3, independently from the existing profile.
+- Helm 4.3.3 and Flux CLI 2.10.2 are installed locally; release archive checksums passed.
+- Eight ingress/egress policy assertions passed, including working connection controls and restoration after selective allows.
+- The public Git source, root `flux-system` Kustomization, and `platform-core` Kustomization reconciled successfully.
+- A manual change to the proof ConfigMap was observed, then restored from Git by reconciliation.
+- `flux check` passed for all three installed controllers and their CRDs.
+- The current kubectl context is still `minikube`; the original cluster retains only its system workloads. Application files remain unchanged.
+
+This completes the foundation checkpoint, not the full deployment. No Helm chart releases or application workloads have been installed. CI gates, artifact publishing/intake, application Helm configuration, Traefik/Gateway routing, monitoring, and recovery exercises are the next implementation work.

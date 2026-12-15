@@ -2,11 +2,11 @@
 
 This repository contains the supplied URL-shortener application and the design for an interview-scale DevSecOps implementation. See [assignment.md](assignment.md) for the full brief and the [original README](docs/original-readme.md) for the supplied architecture and Compose instructions.
 
-**Status:** baseline builds, supplied tests, and an isolated runtime smoke check are complete (see [baseline evidence](docs/baseline.md)); the isolated Minikube/Calico profile, local Helm/Flux tools, and eight network-policy assertions are also complete. Flux Git synchronization is being connected; application deployment, CI pipelines, routing, monitoring, and recovery demonstrations remain pending. See [platform setup](docs/platform.md). This document describes the intended solution, not controls already verified to work.
+**Status:** baseline builds, supplied tests, and an isolated runtime smoke check are complete (see [baseline evidence](docs/baseline.md)); the isolated Minikube/Calico profile, local Helm/Flux tools, and eight network-policy assertions are also complete. Flux Git synchronization, foundation reconciliation, and ConfigMap drift correction have passed; application deployment, CI pipelines, routing, monitoring, and recovery demonstrations remain pending. See [platform setup](docs/platform.md). This document describes the intended solution, not controls already verified to work.
 
 ## Scope
 
-Implement the DevOps delivery and operating model around the supplied applications: Minikube, Helm/Flux, routing, CI security gates, deployment configuration, runtime hardening, observability, and backup/recovery. The public source and GitOps repository is [rigamortus/swisscom-technical-interview](https://github.com/rigamortus/swisscom-technical-interview). Local Git is initialized. The first upload contains platform bootstrap artifacts and documentation; application-source intake and CI security gates remain pending.
+Implement the DevOps delivery and operating model around the supplied applications: Minikube, Helm/Flux, routing, CI security gates, deployment configuration, runtime hardening, observability, and backup/recovery. The public source and GitOps repository is [rigamortus/swisscom-technical-interview](https://github.com/rigamortus/swisscom-technical-interview). Local Git is initialized. The initial platform bootstrap artifacts and documentation are published; application-source intake and CI security gates remain pending.
 
 Preserve application source, dependency manifests, tests, and packaged behaviour. Record application vulnerabilities and reliability gaps with severity, owner, mitigation, and release disposition instead of implementing their fixes. Application code changes require separate agreement before work begins.
 

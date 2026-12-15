@@ -11,6 +11,7 @@ minikube start --profile="$ASSESSMENT_PROFILE" --driver=docker --container-runti
   --cpus="$ASSESSMENT_CPUS" --memory="$ASSESSMENT_MEMORY_MB" --nodes=1 --keep-context
 kubectl --context="$ASSESSMENT_PROFILE" wait --for=condition=Ready node --all --timeout=300s
 kubectl --context="$ASSESSMENT_PROFILE" -n kube-system rollout status daemonset/calico-node --timeout=300s
+bash "$root/scripts/configure-assessment-dns.sh"
 current=$(kubectl config current-context 2>/dev/null || true)
 [[ "$current" == "$previous" ]] || { echo 'The current context changed unexpectedly; inspect kubeconfig.' >&2; exit 1; }
 printf 'Assessment profile ready; current kubectl context remains %s.\n' "$current"

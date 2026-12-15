@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-15",
+  "profile": "swisscom-assessment",
+  "original_context_preserved": "minikube",
+  "node_version": "v1.35.1",
+  "runtime": "docker://29.2.1",
+  "cni_images": [
+    "quay.io/calico/kube-controllers:v3.31.3",
+    "quay.io/calico/node:v3.31.3"
+  ],
+  "flux_images": [
+    "ghcr.io/fluxcd/helm-controller:v1.7.3",
+    "ghcr.io/fluxcd/kustomize-controller:v1.10.3",
+    "ghcr.io/fluxcd/source-controller:v1.10.3"
+  ],
+  "git_source_ready": true,
+  "git_revision": "main@sha1:b98d3d47b784916f4bdbc01a87d4a24dfd357ba9",
+  "kustomizations": [
+    {
+      "name": "flux-system",
+      "ready": true,
+      "revision": "main@sha1:b98d3d47b784916f4bdbc01a87d4a24dfd357ba9"
+    },
+    {
+      "name": "platform-core",
+      "ready": true,
+      "revision": "main@sha1:b98d3d47b784916f4bdbc01a87d4a24dfd357ba9"
+    }
+  ],
+  "manual_configmap_drift_corrected": true,
+  "network_policy_assertions_passed": 8,
+  "original_cluster_only_system_pods": true,
+  "temporary_probe_resources_removed": true,
+  "application_deployed": false,
+  "supplied_application_files_modified": false
+}
