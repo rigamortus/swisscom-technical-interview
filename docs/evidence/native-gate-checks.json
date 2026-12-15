@@ -1,0 +1,52 @@
+{
+  "type": "native CLI verification",
+  "date": "2026-12-15",
+  "checks": [
+    {
+      "check": "shortener HIGH/CRITICAL findings reject",
+      "exitCode": 1,
+      "expected": 1
+    },
+    {
+      "check": "statistics HIGH/CRITICAL findings reject",
+      "exitCode": 1,
+      "expected": 1
+    },
+    {
+      "check": "redirect HIGH/CRITICAL findings reject",
+      "exitCode": 1,
+      "expected": 1
+    },
+    {
+      "check": "HIGH/CRITICAL configuration rejects",
+      "exitCode": 1,
+      "expected": 1
+    },
+    {
+      "check": "clean report permits",
+      "exitCode": 0,
+      "expected": 0
+    },
+    {
+      "check": "LOW vulnerability does not block",
+      "exitCode": 0,
+      "expected": 0
+    },
+    {
+      "check": "LOW secret rejects at default all severities",
+      "exitCode": 1,
+      "expected": 1
+    },
+    {
+      "check": "missing scan report rejects",
+      "exitCode": 1,
+      "expected": 1
+    },
+    {
+      "check": "Gitleaks native rejection and full report redaction",
+      "exitCode": 1,
+      "expected": 1
+    }
+  ],
+  "reportTemplateOmitsSecretValues": true
+}

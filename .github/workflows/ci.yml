@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   validate:
-    name: Validate platform and release controls
+    name: Validate platform and workflow
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -23,11 +23,10 @@ jobs:
         with:
           persist-credentials: false
       - run: bash scripts/install-ci-tools.sh actionlint
-      - name: Validate workflow, scripts, manifests, and gate logic
+      - name: Validate workflow, scripts, and manifests
         run: |
           .tools/bin/actionlint
           for script in scripts/*.sh; do bash -n "$script"; done
-          python3 -m unittest discover -s tests -v
           kubectl kustomize platform/core > /tmp/platform.yaml
           kubectl kustomize clusters/assessment > /tmp/cluster.yaml
 
@@ -35,23 +34,33 @@ jobs:
     name: Source security gate
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    outputs:
-      scanned: ${{ steps.scanned.outputs.complete }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
       - run: bash scripts/install-ci-tools.sh gitleaks trivy
-      - name: Scan complete Git history and current deployment configuration
-        run: bash scripts/scan-source.sh
-      - id: scanned
-        run: echo 'complete=true' >> "$GITHUB_OUTPUT"
-      - name: Evaluate source gate
+      - name: Scan source secrets (native Gitleaks gate)
         run: |
-          python3 scripts/security-gate.py --scope source \
-            --output ci-artifacts/source/gate.json \
-            ci-artifacts/source/secrets.json ci-artifacts/source/configuration.json
+          mkdir -p ci-artifacts/source
+          .tools/bin/gitleaks git --log-opts=--all --config security/gitleaks.toml \
+            --ignore-gitleaks-allow --redact=100 --no-banner --exit-code=1 \
+            --report-format=json --report-path=ci-artifacts/source/secrets.json
+      - name: Collect deployment configuration report
+        id: configuration
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p .artifacts/raw ci-artifacts/source
+          .tools/bin/trivy config --quiet --cache-dir .artifacts/trivy-cache --exit-code 0 \
+            --skip-dirs .git --skip-dirs .tools --skip-dirs .artifacts --skip-dirs ci-artifacts \
+            --format json --output .artifacts/raw/configuration.json .
+          .tools/bin/trivy convert --quiet --format template --template '@security/report.tpl' \
+            --output ci-artifacts/source/configuration.txt .artifacts/raw/configuration.json
+      - name: Check deployment configuration (native Trivy gate)
+        if: ${{ !cancelled() && steps.configuration.outcome == 'success' }}
+        run: |
+          .tools/bin/trivy convert --quiet --severity HIGH,CRITICAL --exit-code 1 \
+            --format template --template '@security/report.tpl' .artifacts/raw/configuration.json
       - name: Retain sanitized source evidence even when the gate blocks
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -64,9 +73,8 @@ jobs:
   build-scan:
     name: Build and scan (${{ matrix.service }})
     needs: [validate, source-security]
-    # Expected source findings must not prevent image analysis. Scanner operational
-    # failures do prevent builds; publication still requires every gate to pass.
-    if: ${{ always() && needs.validate.result == 'success' && needs.source-security.outputs.scanned == 'true' }}
+    # Collect image evidence even when source checks fail. Publishing requires all jobs to pass.
+    if: ${{ !cancelled() && needs.validate.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     strategy:
@@ -85,12 +93,36 @@ jobs:
           distribution: temurin
           java-version: '17'
       - run: bash scripts/install-ci-tools.sh trivy
-      - name: Run supplied tests, build unchanged Dockerfile, scan exact image and produce SBOM
-        run: bash scripts/build-scan-image.sh "$SERVICE"
-      - name: Evaluate image gate
+      - name: Run supplied tests and build unchanged Dockerfile
+        id: build
+        run: bash scripts/build-image.sh "$SERVICE"
+      - name: Collect image vulnerability report
+        id: vulnerabilities
         run: |
-          python3 scripts/security-gate.py --scope "image:$SERVICE" \
-            --output "ci-artifacts/$SERVICE/gate.json" "ci-artifacts/$SERVICE/image.json"
+          mkdir -p .artifacts/raw "ci-artifacts/$SERVICE"
+          .tools/bin/trivy image --no-progress --timeout 15m --cache-dir .artifacts/trivy-cache \
+            --scanners vuln --exit-code 0 --format json \
+            --output ".artifacts/raw/$SERVICE-vulnerabilities.json" "assessment-ci/$SERVICE:check"
+          .tools/bin/trivy convert --quiet --format template --template '@security/report.tpl' \
+            --output "ci-artifacts/$SERVICE/vulnerabilities.txt" ".artifacts/raw/$SERVICE-vulnerabilities.json"
+      - name: Check image vulnerabilities (native Trivy gate)
+        if: ${{ !cancelled() && steps.vulnerabilities.outcome == 'success' }}
+        run: |
+          .tools/bin/trivy convert --quiet --severity HIGH,CRITICAL --exit-code 1 --exit-on-eol 1 \
+            --format template --template '@security/report.tpl' ".artifacts/raw/$SERVICE-vulnerabilities.json"
+      - name: Scan image secrets at every severity (native Trivy gate)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          mkdir -p "ci-artifacts/$SERVICE"
+          .tools/bin/trivy image --no-progress --timeout 15m --cache-dir .artifacts/trivy-cache \
+            --scanners secret --exit-code 1 --format template --template '@security/report.tpl' \
+            --output "ci-artifacts/$SERVICE/secrets.txt" "assessment-ci/$SERVICE:check"
+      - name: Generate native SBOM from the scanned image report
+        if: ${{ !cancelled() && steps.vulnerabilities.outcome == 'success' }}
+        run: |
+          .tools/bin/trivy convert --quiet --format cyclonedx \
+            --output "ci-artifacts/$SERVICE/sbom.cdx.json" ".artifacts/raw/$SERVICE-vulnerabilities.json"
+          docker image inspect --format '{{.Id}}' "assessment-ci/$SERVICE:check" > "ci-artifacts/$SERVICE/local-image-id.txt"
       - name: Retain sanitized scan evidence and SBOM
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -145,21 +177,11 @@ jobs:
           trap 'docker logout ghcr.io >/dev/null 2>&1' EXIT
           docker push "$image"
           mkdir -p release
-          docker image inspect "$image" --format '{{json .RepoDigests}}' > release/digests.json
-          export RELEASE_IMAGE="$image"
-          python3 - <<'PY'
-          import json, os
-          from pathlib import Path
-          image=os.environ['RELEASE_IMAGE']
-          digests=json.loads(Path('release/digests.json').read_text())
-          digest=next(d for d in digests if d.startswith(image.rsplit(':',1)[0]+'@sha256:'))
-          record={'service':os.environ['SERVICE'],'sourceRevision':os.environ['GITHUB_SHA'],
-                  'image':digest,'buildRun':os.environ['GITHUB_RUN_ID'],'runAttempt':os.environ['GITHUB_RUN_ATTEMPT']}
-          Path('release/'+os.environ['SERVICE']+'.json').write_text(json.dumps(record,indent=2)+'\n')
-          PY
+          docker image inspect "$image" --format '{{json .RepoDigests}}' > "release/$SERVICE-digests.json"
+          printf '%s\n' "$GITHUB_SHA" > release/source-revision.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-${{ matrix.service }}
-          path: release/${{ matrix.service }}.json
+          path: release/
           if-no-files-found: error
           retention-days: 30
