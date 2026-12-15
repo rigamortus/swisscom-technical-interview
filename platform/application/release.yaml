@@ -6,6 +6,8 @@ metadata:
 spec:
   interval: 5m
   timeout: 15m
+  driftDetection:
+    mode: enabled
   chart:
     spec:
       chart: ./charts/shortener
@@ -16,8 +18,10 @@ spec:
         namespace: flux-system
       interval: 1m
   install:
-    remediation:
-      retries: 2
+    strategy:
+      name: RetryOnFailure
+      retryInterval: 1m
   upgrade:
-    remediation:
-      retries: 2
+    strategy:
+      name: RetryOnFailure
+      retryInterval: 1m
