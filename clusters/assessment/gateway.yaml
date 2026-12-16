@@ -1,0 +1,54 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: gateway-api
+  namespace: flux-system
+spec:
+  interval: 1h
+  url: https://github.com/kubernetes-sigs/gateway-api
+  ref:
+    tag: v1.7.0
+    commit: e26d183dbbc1bb782b78addbd26faba03955c152
+  ignore: |
+    /*
+    !/config/
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: gateway-crds
+  namespace: flux-system
+spec:
+  interval: 1h
+  path: ./config/crd/standard
+  prune: false
+  wait: true
+  sourceRef: {kind: GitRepository, name: gateway-api}
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: gateway-controller
+  namespace: flux-system
+spec:
+  dependsOn: [{name: gateway-crds}, {name: platform-core}]
+  interval: 1m
+  path: ./platform/gateway-controller
+  prune: true
+  wait: true
+  timeout: 10m
+  sourceRef: {kind: GitRepository, name: flux-system}
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: routing
+  namespace: flux-system
+spec:
+  dependsOn: [{name: gateway-controller}, {name: application}]
+  interval: 1m
+  path: ./platform/routing
+  prune: true
+  wait: true
+  timeout: 5m
+  sourceRef: {kind: GitRepository, name: flux-system}

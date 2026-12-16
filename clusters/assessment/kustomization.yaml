@@ -4,3 +4,4 @@ resources:
   - flux-system
   - platform-core.yaml
   - application.yaml
+  - gateway.yaml

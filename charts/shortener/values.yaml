@@ -4,8 +4,8 @@ storage:
   postgres: 2Gi
   kafka: 1Gi
 public:
-  application: http://shortener.test
-  keycloak: http://auth.shortener.test/auth
+  application: http://shortener.test:8080
+  keycloak: http://auth.shortener.test:8080/auth
 # Upstream patch versions pinned to the inspected registry digests.
 images:
   postgres: postgres:15.20-alpine@sha256:d8b7ec839863b06e7767043b78fe457abac4a467d515669f33db72fa6a232f0d
