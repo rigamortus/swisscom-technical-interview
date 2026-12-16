@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-16",
+  "promotion": {
+    "commit": "f791c94bd43a44f1db5a084446567175e45ed37b",
+    "image": "ghcr.io/rigamortus/swisscom-technical-interview-statistics@sha256:8dd428fe11d6e47e9dbc6bd4367b5ba8f6c8a51822462161501c2ce6a70632ff",
+    "sourceCI": "https://github.com/rigamortus/swisscom-technical-interview/actions/runs/49775001035",
+    "helmReady": true
+  },
+  "controlledFailure": {
+    "commit": "e24708e7f0a0234d6af3f4a2a3097af7f47210a3",
+    "cause": "Statistics readiness probe targeted closed port 1",
+    "helmTimeout": "2m",
+    "helmReady": false,
+    "reason": "UpgradeFailed",
+    "healthyPreviousReplicas": 1,
+    "failedCandidateReplicas": 1
+  },
+  "rollback": {
+    "commit": "a249286f767c073ddd92d182d8822e3b7785d05d",
+    "method": "Git revert of promotion and failure commits; Flux/Helm applied Git state",
+    "restoredImage": "ghcr.io/rigamortus/swisscom-technical-interview-statistics@sha256:2644d2c7049ae0a8592b6b075e9cbfde99530a55a6c61040ecc84d5e8f005571",
+    "startedAt": "2026-12-16T16:32:22Z",
+    "workloadReadyAt": "2026-12-16T16:36:35Z",
+    "workloadRecoverySeconds": 253,
+    "helmReadyAt": "2026-12-16T16:38:37Z",
+    "helmRecoverySeconds": 375,
+    "fullReconciliationTargetSeconds": 300,
+    "fullReconciliationTargetMet": false,
+    "finalCI": "https://github.com/rigamortus/swisscom-technical-interview/actions/runs/49847333663",
+    "finalCIConclusion": "success"
+  },
+  "verification": {
+    "workloadsReady": 7,
+    "sameRetainedVolumes": {
+      "kafka-data": {
+        "uid": "2cd483c0-da40-4bba-b793-5bef436e446f",
+        "volume": "pvc-2cd483c0-da40-4bba-b793-5bef436e446f"
+      },
+      "postgres-data": {
+        "uid": "0f72c6a3-5f93-4278-8a63-bdcd7443afff",
+        "volume": "pvc-0f72c6a3-5f93-4278-8a63-bdcd7443afff"
+      }
+    },
+    "existingCounterRowsPreserved": 6,
+    "syntheticCounterIncreased": true,
+    "loginOwnershipCRUDAndRedirectChecks": "passed before and after",
+    "redirectSamples": 199,
+    "successfulRedirectSamples": 199,
+    "sampleWindow": {
+      "from": "2026-12-16T16:26:13.833415+00:00",
+      "to": "2026-12-16T16:37:13.197601+00:00"
+    },
+    "sampleLimit": "Samples cover the failed rollout and part of recovery, not a continuous availability guarantee."
+  },
+  "limitations": [
+    "Image/configuration rollback does not reverse database changes.",
+    "Full Helm recovery missed the five-minute target; chart revision changes also rerun initialization hooks.",
+    "No application logic or supplied tests changed."
+  ]
+}

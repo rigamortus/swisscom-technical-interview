@@ -40,7 +40,7 @@ Push / pull request → validate → test/build → scan → publish scanned ima
 Reviewed image-digest change in Git → Flux → Helm rollout → smoke checks
 ```
 
-Use rolling deployments. Roll back by reverting the release change in Git, then check reconciliation and application behavior. Image rollback cannot reverse database changes. The rollback exercise is still pending.
+Use rolling deployments. Roll back by reverting the release change in Git, then check reconciliation and application behavior. Image rollback cannot reverse database changes. The [rollback exercise](releases.md) passed functional checks; full Helm recovery took 6 min 15 sec, exceeding the five-minute target.
 
 For maintenance, rescan dependencies and refresh pinned images/tools through reviewed changes. For an urgent fix, keep tests and security gates, promote the scanned digest, verify the rollout, and revert if needed. Record the cause and add a check for the failure.
 
@@ -51,6 +51,5 @@ Backup/restore is planned: dump the shortener, statistics and Keycloak databases
 | Pending demonstration | Target, not a measured result |
 |---|---|
 | Redirect load | ≥99% correct responses; p95 <500 ms over five minutes at 5 requests/second |
-| Failed release | Restore the previous release within five minutes of starting recovery |
 | Database recovery | Restore data and pass smoke checks within 15 minutes |
 | Backup freshness | Hourly while the demo runs; take a fresh backup before recovery tests |
