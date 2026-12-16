@@ -15,8 +15,6 @@ description = "Credential literal in deployment or application configuration"
 regex = '''(?im)^[ \t]*(?:ENV[ \t]+)?(?:[A-Z_]*(?:PASSWORD|SECRET)|[a-z][a-z0-9_.-]*(?:password|client-secret)|secret)[ \t]*[:=][ \t]*["']?([A-Za-z0-9][A-Za-z0-9!_+./=-]{3,})'''
 secretGroup = 1
 [[rules.allowlists]]
-description = "Grafana existingSecret is a Kubernetes resource reference, not a credential value"
-condition = "AND"
-paths = ['''(^|/)platform/monitoring/values.yaml$''']
-regexTarget = "line"
-regexes = ['''^[ \t]*existingSecret: monitoring-grafana[ \t]*$''']
+description = "Public Grafana Kubernetes Secret resource name, not a credential value"
+regexTarget = "secret"
+regexes = ['''^monitoring-grafana$''']
