@@ -4,7 +4,6 @@
   "traefikVersion": "3.8.2",
   "chartVersion": "43.3.0",
   "gatewayApiVersion": "1.7.0",
-  "gatewayApiCommit": "e26d183dbbc1bb782b78addbd26faba03955c152",
   "controllerImage": "traefik@sha256:941d9c397e4e3a22376d0c7d188c441375f42ff6314330a67ab9ea5a21c32968",
   "imageVulnerabilityCounts": {
     "UNKNOWN": 2
@@ -215,5 +214,6 @@
     "realmDiscoveryHttpStatus": 200,
     "hostsEntryObserved": true
   },
-  "ciConclusion": "success"
+  "ciConclusion": "success",
+  "upstreamRevision": "e26d183dbbc1bb782b78addbd26faba03955c152"
 }

@@ -8,3 +8,6 @@
 0c0465369854f0d13512c5415e2c76439132034d:statistics-service-main/src/main/resources/application.properties:spring-credential-fallback:3
 0c0465369854f0d13512c5415e2c76439132034d:shortener-service-main/src/main/resources/application.properties:spring-credential-fallback:3
 0c0465369854f0d13512c5415e2c76439132034d:shortener-service-main/src/main/resources/application.properties:spring-credential-fallback:7
+
+# False positive: public upstream Git revision in gateway evidence, not an API key.
+75e8efacca018ad3298cf8a3938eafea9d02df27:docs/evidence/gateway.json:generic-api-key:7

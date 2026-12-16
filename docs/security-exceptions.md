@@ -32,3 +32,5 @@ The chart limits exposure with default-deny policies, explicit service-to-servic
 ## ConfigMap script false positives
 
 Trivy KSV-0109 mistakes password-variable references in the PostgreSQL and Keycloak initialization scripts for stored credential values. Code inspection confirms these ConfigMaps contain no password values. The native ignore entry covers only `charts/shortener/templates/postgres.yaml` and `charts/shortener/templates/bootstrap.yaml`, expires on 14 January 2027, and leaves Gitleaks active. This is false-positive triage rather than acceptance of an embedded credential.
+
+The public upstream Gateway API Git revision in the first gateway evidence commit triggered `generic-api-key`. One additional exact historical fingerprint excludes this non-secret metadata false positive. Current evidence calls the field `upstreamRevision`. The seven original credential exceptions are unchanged; no detector or source directory is disabled.
