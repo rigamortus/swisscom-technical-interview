@@ -6,6 +6,8 @@ Node exporter and inaccessible Minikube control-plane targets are disabled. Kube
 
 Grafana loads dashboard and datasource files directly. It needs no Kubernetes watcher sidecars or API permissions. All components have resource requests and limits. A complete-stack measurement was 5.644 GiB of the assessment node's 8 GiB; this is an observation, not a guaranteed maximum.
 
+Grafana subsequently exceeded its initial 256 MiB limit during dashboard use and restarted, interrupting its port-forward. Its memory request is now 128 MiB and limit 512 MiB. If a pod restarts, rerun the access script to restore the forward.
+
 ## Access
 
 After the foundation/application deployment:
