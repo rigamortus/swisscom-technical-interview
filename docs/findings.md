@@ -1,25 +1,34 @@
-# Initial findings register
+# Findings
 
-Source/configuration review: 15 December 2026. This register records the original baseline. Targeted dependency, credential, configuration, and container fixes are now tracked in [security fixes](security-fixes.md); the remaining application findings stay open. Severity is preliminary and depends on effective exposure; no dynamic exploit is claimed. Gitleaks and Trivy source/configuration/image scans have now run locally and in [hosted CI](ci.md#verified-hosted-run); their findings block publication, with no exceptions approved. The runtime smoke check separately confirmed the management/profiling endpoint exposure and stale-cache behaviour described below. Evidence descriptions below refer to the supplied baseline; consult the remediation record for current versions and verification.
+Initial review: 15 December 2026. Priorities reflect the local deployment; no exploit is claimed from a dependency version alone. See [security fixes](security-fixes.md) for remediation and [exceptions](security-exceptions.md) for accepted risks.
 
-The agreed implementation now includes dependency and configuration/security remediation while preserving Java and Go application logic. Platform work also limits deployment exposure. A production release is blocked by unresolved high-risk findings unless its release policy permits a specific, reviewed, time-limited exception. Local-demo exceptions must identify a reason, owner, expiry, compensating controls, and follow-up; this register does not itself approve exceptions.
+## Addressed or contained
 
-| ID | Priority / type | Evidence | Platform treatment | Follow-up and disposition |
-|---|---|---|---|---|
-| B01 | Toolchain maintenance | [Go Dockerfile](../redirect-service-main/Dockerfile) selects Go 1.17; [go.mod](../redirect-service-main/go.mod) declares 1.23 | Builder stage passed unchanged using Go 1.17.13; retain the result rather than infer a failure from the version mismatch | Go builder and module updated to the 1.27 series; the original build success remains baseline evidence. See remediation checks |
-| S01 | High / embedded credentials | Database/OIDC defaults in both `application.properties`, credentials baked into [statistics Dockerfile](../statistics-service-main/Dockerfile), and Compose defaults | Supply newly generated runtime credentials using Secrets; inspect source and image layers with scanners | Defaults removed from current configuration and images; required runtime variables and generated local credentials replace them. Historical Git findings remain visible |
-| S02 | High / host access | [Compose](../docker-compose.yml): statistics is privileged and mounts `/var/run/docker.sock` | Omit privileges/socket mounts; restrictive pod security contexts | Privileged mode and socket mount removed from Compose; application images use UID/GID 10001 |
-| S03 | High / management disclosure | Both application property files expose all management endpoints and values; shortener security permits Actuator; statistics enables shutdown | Both Java `/actuator/env` endpoints returned 200 without authentication in the baseline. Apply external Spring overrides, internal-only Services, scoped NetworkPolicy, and negative endpoint tests | Verify effective configuration; do not claim endpoint restriction before tests pass |
-| S04 | High / debugger | [Shortener Dockerfile](../shortener-service-main/Dockerfile) starts JDWP on all interfaces; Compose publishes port 5005 | Override startup command to omit JDWP; no debugger Service; deny unnecessary traffic | JDWP removed from the Dockerfile and port 5005 removed from Compose; runtime verification is recorded separately |
-| S05 | High / session mutation protection | [SecurityConfiguration.java](../shortener-service-main/src/main/java/com/robb/shortner/configuration/SecurityConfiguration.java) disables CSRF while using OAuth login/session authentication | Keep the demo trusted and local; document remaining risk | Application owner restores CSRF protection; isolation is not a fix. Production-blocking pending remediation or explicit exception |
-| S06 | High / unauthenticated diagnostics | [redirect main.go](../redirect-service-main/main.go) imports `net/http/pprof` and serves the default HTTP mux | The baseline `/debug/pprof/` returned 200 without authentication. Only route `/r` through the gateway; restrict direct pod/Service access | Application owner removes or isolates profiling; verify gateway negatives for `/debug/pprof/` |
-| S07 | Dependency assessment required | [Statistics POM](../statistics-service-main/pom.xml) declares Commons Text 1.9; both services use Spring Boot 3.1.2; Go dependencies and base tags also require scanning | Scan resolved dependencies/images and keep reports; assess reachability and gate by policy | Targeted dependency updates are implemented; scanner evidence and remaining Spring MVC findings are tracked in the remediation record. Commons Text usage escapes strings. Packaged libraries contain Log4j API/SLF4J bridge 2.20.0, not the commented Log4j 1.2.17 |
-| S08 | Medium / input validation | [ShortenedLinkService.java](../shortener-service-main/src/main/java/com/robb/shortner/services/ShortenedLinkService.java) validates only URL construction on create and omits validation on update; redirect concatenates unchecked IDs | Record risk and test cases; gateway controls exposure only | Application owner implements consistent scheme/ID validation; no source fix in platform scope |
-| S09 | Medium / identity defaults | [Keycloak bootstrap](../keycloak/keycloak-init.sh) uses master realm, predictable demo users, direct grants, and broad callback paths; Compose uses development mode | Dedicated realm and generated credentials via platform configuration, exact callbacks, unused grants disabled, persistent identity DB | Override all four Spring provider endpoints externally for realm compatibility; test OIDC flow before acceptance |
-| S10 | Medium / backing-service trust | Redis client has empty password; Kafka is PLAINTEXT; both Java services share database credentials | Internal Services and least-access network policies; scoped DB credentials where startup supports them | Redis auth needs application support. Transport auth/TLS and production hardening remain gaps; do not claim network isolation supplies encryption |
-| S11 | Medium / data change and disclosure | `ddl-auto=update`; statistics exposes detailed errors; application logs include URL contents | Scoped databases/roles compatible with current DDL startup; override error detail settings; limit log access and use dummy URLs | Migrations/runtime privilege separation and logging remediation belong to application owner; database rollback is not image rollback |
-| R01 | Reliability | Redirect uses default HTTP client and unbounded Kafka context; synchronously publishes each hit | Observe latency/errors externally; exercise dependency failure with bounded test-client timeouts | Application owner adds deadlines and defines availability versus event-loss policy |
-| R02 | Consistency/recovery | Redirect cache TTL is one hour with no observed update/delete invalidation; statistics increments counters per consumed event | Smoke testing confirmed the old destination is served after update and even after deletion (source lookup 404, cached redirect 303). Document limits and recovery/replay procedures | Application owner defines cache consistency and duplicate/replay semantics; exactly-once counts are not promised |
-| O01 | Observability | Redirect registers only `/r/` as an application handler; Java POMs lack the Prometheus registry | Existing health endpoints where verified, TCP checks, external synthetic probes, gateway metrics, resource/lag exporters | Application metrics and dedicated redirect readiness require application changes; current proxies do not prove dependency health |
+| Finding | Current treatment |
+|---|---|
+| Embedded credentials | Defaults removed; generated runtime values; exact historical findings recorded |
+| Privileged statistics container / Docker socket | Removed; non-root restricted containers |
+| Java debugger | Removed from image startup and published ports |
+| Management disclosure / statistics shutdown | Configuration restricted; inaccessible sensitive endpoints verified |
+| Identity defaults | Dedicated realm, generated passwords, exact callback, password grants disabled |
+| Old dependencies/toolchains | Updated and scanned; two Spring MVC CVEs remain excepted |
+| Shared database role | Separate databases/non-superuser roles; cross-database access rejection verified |
+| Public diagnostics | Gateway exposes only required paths; profiling/Actuator negative checks passed |
 
-For Commons Text reachability context, see [Apache's CVE-2022-42889 explanation](https://blogsarchive.apache.org/security/entry/cve-2022-42889). No blanket baseline or source-tree scanner exclusion is approved.
+## Open
+
+| Priority | Finding | Follow-up |
+|---|---|---|
+| High | CSRF disabled with session authentication | Restore protection and test mutations |
+| High | Go profiling remains registered in application code | Remove or isolate handler; gateway currently blocks it |
+| Medium | Inconsistent URL validation and unchecked redirect IDs | Validate schemes/IDs on create and update |
+| Medium | Redis client lacks authentication; Kafka uses PLAINTEXT | Add application support and transport authentication/TLS |
+| Medium | Automatic schema updates and runtime DDL privileges | Versioned migrations, schema validation and split runtime roles |
+| Medium | Sensitive URL logging | Redact application logs and restrict access |
+| Reliability | HTTP/Kafka calls lack bounded deadlines | Define timeouts and redirect/event-loss behavior |
+| Consistency | Cached redirect survives update/delete; replay may duplicate counts | Define invalidation and duplicate-handling semantics |
+| Observability | No application Prometheus instrumentation or redirect health endpoint | Add application signals; use current gateway/exporter probes meanwhile |
+
+Application-owner work covers these logic changes and framework migration. Platform work covers deployment isolation, gates, access, monitoring and recovery. Network restrictions do not fix CSRF, encrypt traffic or guarantee exactly-once counts.
+
+Baseline runtime reproduced stale redirects and unauthenticated management/profiling exposure. [Baseline evidence](baseline.md). Commons Text was used for escaping; no vulnerable interpolation path was demonstrated. The packaged Log4j artifacts were 2.x, not the commented 1.2.17.
