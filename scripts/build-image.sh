@@ -13,7 +13,11 @@ if [[ "$service" == redirect ]]; then
   docker run --rm --network none --cap-drop=ALL --security-opt=no-new-privileges \
     --memory=1g --cpus=2 assessment-ci/redirect-builder:check go test ./...
 else
-  (cd "$context" && bash ./mvnw -B -ntp verify)
+  mkdir -p "$root/.artifacts/maven/$service"
+  docker run --rm --cap-drop=ALL --security-opt=no-new-privileges --memory=2g --cpus=2 \
+    -v "$root/$context:/workspace" -v "$root/.artifacts/maven/$service:/root/.m2" -w /workspace \
+    maven:3.9.9-eclipse-temurin-17@sha256:f58d59b6273e785ac0a4477f6e9b5ba1d7731c75b906c0f7b34076f1851318cc \
+    mvn -B -ntp verify
 fi
 docker build --label "org.opencontainers.image.source=${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-rigamortus/swisscom-technical-interview}" \
   --label "org.opencontainers.image.revision=${GITHUB_SHA:-local}" --tag "$image" "$context"
