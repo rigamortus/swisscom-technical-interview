@@ -1,0 +1,219 @@
+{
+  "date": "2026-12-16",
+  "cluster": "swisscom-assessment",
+  "traefikVersion": "3.8.2",
+  "chartVersion": "43.3.0",
+  "gatewayApiVersion": "1.7.0",
+  "gatewayApiCommit": "e26d183dbbc1bb782b78addbd26faba03955c152",
+  "controllerImage": "traefik@sha256:941d9c397e4e3a22376d0c7d188c441375f42ff6314330a67ab9ea5a21c32968",
+  "imageVulnerabilityCounts": {
+    "UNKNOWN": 2
+  },
+  "gatewayConditions": [
+    {
+      "lastTransitionTime": "2026-12-16T08:49:05Z",
+      "message": "No error found",
+      "observedGeneration": 1,
+      "reason": "ResolvedRefs",
+      "status": "True",
+      "type": "ResolvedRefs"
+    },
+    {
+      "lastTransitionTime": "2026-12-16T08:49:05Z",
+      "message": "Gateway successfully scheduled",
+      "observedGeneration": 1,
+      "reason": "Accepted",
+      "status": "True",
+      "type": "Accepted"
+    },
+    {
+      "lastTransitionTime": "2026-12-16T08:49:05Z",
+      "message": "Gateway successfully programmed",
+      "observedGeneration": 1,
+      "reason": "Programmed",
+      "status": "True",
+      "type": "Programmed"
+    }
+  ],
+  "routeAcceptance": [
+    {
+      "name": "identity",
+      "conditions": [
+        {
+          "lastTransitionTime": "2026-12-16T08:49:05Z",
+          "message": "",
+          "observedGeneration": 1,
+          "reason": "Accepted",
+          "status": "True",
+          "type": "Accepted"
+        },
+        {
+          "lastTransitionTime": "2026-12-16T08:49:05Z",
+          "message": "",
+          "observedGeneration": 1,
+          "reason": "ResolvedRefs",
+          "status": "True",
+          "type": "ResolvedRefs"
+        }
+      ]
+    },
+    {
+      "name": "redirect",
+      "conditions": [
+        {
+          "lastTransitionTime": "2026-12-16T08:49:05Z",
+          "message": "",
+          "observedGeneration": 1,
+          "reason": "Accepted",
+          "status": "True",
+          "type": "Accepted"
+        },
+        {
+          "lastTransitionTime": "2026-12-16T08:49:05Z",
+          "message": "",
+          "observedGeneration": 1,
+          "reason": "ResolvedRefs",
+          "status": "True",
+          "type": "ResolvedRefs"
+        }
+      ]
+    },
+    {
+      "name": "shortener",
+      "conditions": [
+        {
+          "lastTransitionTime": "2026-12-16T08:49:05Z",
+          "message": "",
+          "observedGeneration": 1,
+          "reason": "Accepted",
+          "status": "True",
+          "type": "Accepted"
+        },
+        {
+          "lastTransitionTime": "2026-12-16T08:49:05Z",
+          "message": "",
+          "observedGeneration": 1,
+          "reason": "ResolvedRefs",
+          "status": "True",
+          "type": "ResolvedRefs"
+        }
+      ]
+    }
+  ],
+  "functionalAssertions": [
+    {
+      "check": "deny /",
+      "passed": true,
+      "status": 404
+    },
+    {
+      "check": "deny /retrieve/1",
+      "passed": true,
+      "status": 404
+    },
+    {
+      "check": "deny /actuator/health",
+      "passed": true,
+      "status": 404
+    },
+    {
+      "check": "deny /statistics/1",
+      "passed": true,
+      "status": 404
+    },
+    {
+      "check": "deny /debug/pprof/",
+      "passed": true,
+      "status": 404
+    },
+    {
+      "check": "deny /dashboard/",
+      "passed": true,
+      "status": 404
+    },
+    {
+      "check": "deny /administrator",
+      "passed": true,
+      "status": 404
+    },
+    {
+      "check": "deny /rubbish",
+      "passed": true,
+      "status": 404
+    },
+    {
+      "check": "deny /auth",
+      "passed": true,
+      "status": 404
+    },
+    {
+      "check": "deny /auth/admin/",
+      "passed": true,
+      "status": 404
+    },
+    {
+      "check": "deny /auth/realms/master",
+      "passed": true,
+      "status": 404
+    },
+    {
+      "check": "deny /auth/realms/shortener-other",
+      "passed": true,
+      "status": 404
+    },
+    {
+      "check": "public realm discovery",
+      "passed": true
+    },
+    {
+      "check": "demo login page",
+      "passed": true
+    },
+    {
+      "check": "demo OIDC callback",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "check": "demo2 login page",
+      "passed": true
+    },
+    {
+      "check": "demo2 OIDC callback",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "check": "create link",
+      "passed": true
+    },
+    {
+      "check": "owner isolation",
+      "passed": true
+    },
+    {
+      "check": "public redirect",
+      "passed": true
+    },
+    {
+      "check": "delete link",
+      "passed": true
+    }
+  ],
+  "assertionsPassed": 21,
+  "excludedPathsReturned404": 12,
+  "applicationJavaGoCodeChanged": false,
+  "access": "Single localhost-only kubectl port-forward on 8080; Windows hosts entry configured by owner",
+  "ciRun": "https://github.com/rigamortus/swisscom-technical-interview/actions/runs/49756624275",
+  "limitations": [
+    "HTTP local demo only",
+    "Controller uses upstream chart discovery RBAC; watch namespace filters are not RBAC boundaries.",
+    "Original application CSRF/profiling/cache findings are not fixed."
+  ],
+  "windowsVerification": {
+    "adminHttpStatus": 302,
+    "realmDiscoveryHttpStatus": 200,
+    "hostsEntryObserved": true
+  },
+  "ciConclusion": "success"
+}

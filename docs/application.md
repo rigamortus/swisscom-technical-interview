@@ -77,4 +77,4 @@ kubectl --context=swisscom-assessment -n robb-quokka-prod get helmrelease,pods,p
 kubectl --context=swisscom-assessment -n flux-system get kustomizations
 ```
 
-Services are internal only. Traefik/Gateway routes, normal laptop hostname access, monitoring, rollout/rollback exercises, and backup restoration are the next checkpoints. Operator checks do not prove gateway routing or resolve the documented application defects.
+Services are internal only. [Traefik/Gateway routes and Windows browser access](gateway.md) have since been verified on port 8080. Monitoring, rollout/rollback exercises, and backup restoration are the next checkpoints. Operator checks do not prove gateway routing or resolve the documented application defects.
