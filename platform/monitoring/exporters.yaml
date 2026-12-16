@@ -1,0 +1,152 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: blackbox
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: blackbox
+  template:
+    metadata:
+      labels:
+        app: blackbox
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: blackbox
+        image: quay.io/prometheus/blackbox-exporter:v0.30.0@sha256:d3ba6493692667093eba46635d7ab4ea31bc462825572990faac0bb824bdbd95
+        args:
+        - --config.file=/config/blackbox.yaml
+        ports:
+        - name: http
+          containerPort: 9115
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 25m
+            memory: 32Mi
+          limits:
+            cpu: 200m
+            memory: 128Mi
+        readinessProbe:
+          httpGet:
+            path: /metrics
+            port: http
+        livenessProbe:
+          tcpSocket:
+            port: http
+        volumeMounts:
+        - name: config
+          mountPath: /config
+          readOnly: true
+      volumes:
+      - name: config
+        configMap:
+          name: blackbox-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: blackbox
+  namespace: monitoring
+spec:
+  selector:
+    app: blackbox
+  ports:
+  - name: http
+    port: 9115
+    targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kafka-exporter
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kafka-exporter
+  template:
+    metadata:
+      labels:
+        app: kafka-exporter
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: kafka-exporter
+        image: danielqsj/kafka-exporter:v1.12.0@sha256:c3e9a1ee6bdaea3f912e59d6faf2acde71264fa6182823bdd4626dd67fbc3451
+        args:
+        - --kafka.server=kafka.robb-quokka-prod.svc.cluster.local:9092
+        - --kafka.version=3.9.0
+        - --group.filter=statistics-consumer
+        - --topic.filter=statistics
+        ports:
+        - name: http
+          containerPort: 9308
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 25m
+            memory: 32Mi
+          limits:
+            cpu: 200m
+            memory: 128Mi
+        readinessProbe:
+          httpGet:
+            path: /metrics
+            port: http
+        livenessProbe:
+          tcpSocket:
+            port: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka-exporter
+  namespace: monitoring
+spec:
+  selector:
+    app: kafka-exporter
+  ports:
+  - name: http
+    port: 9308
+    targetPort: http
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: blackbox-config
+  namespace: monitoring
+data:
+  blackbox.yaml: "modules:\n  http_ok:\n    http:\n      preferred_ip_protocol: ip4\n\
+    \      valid_status_codes:\n      - 200\n    prober: http\n    timeout: 5s\n \
+    \ redirect:\n    http:\n      fail_if_header_not_matches:\n      - allow_missing:\
+    \ false\n        header: Location\n        regexp: ^https://example.net/monitoring$\n\
+    \      follow_redirects: false\n      headers:\n        Host: shortener.test:8080\n\
+    \      preferred_ip_protocol: ip4\n      valid_status_codes:\n      - 303\n  \
+    \  prober: http\n    timeout: 5s\n"

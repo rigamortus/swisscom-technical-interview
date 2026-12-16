@@ -5,3 +5,4 @@ resources:
   - platform-core.yaml
   - application.yaml
   - gateway.yaml
+  - monitoring.yaml

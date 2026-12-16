@@ -1,0 +1,39 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shortener-dashboard
+  namespace: monitoring
+  labels:
+    grafana_dashboard: '1'
+data:
+  shortener.json: '{"uid": "shortener-operations", "title": "Shortener operations",
+    "schemaVersion": 39, "version": 1, "refresh": "30s", "time": {"from": "now-30m",
+    "to": "now"}, "panels": [{"id": 1, "title": "Redirect probe", "type": "timeseries",
+    "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 0,
+    "y": 0, "w": 12, "h": 8}, "targets": [{"expr": "probe_success{job=\"shortener-probes\"}",
+    "refId": "A"}]}, {"id": 2, "title": "Application availability", "type": "timeseries",
+    "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 12,
+    "y": 0, "w": 12, "h": 8}, "targets": [{"expr": "kube_deployment_status_replicas_available{namespace=\"robb-quokka-prod\"}",
+    "refId": "A"}]}, {"id": 3, "title": "Gateway requests / second", "type": "timeseries",
+    "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 0,
+    "y": 8, "w": 12, "h": 8}, "targets": [{"expr": "sum(rate(traefik_entrypoint_requests_total{entrypoint=\"web\"}[5m]))",
+    "refId": "A"}]}, {"id": 4, "title": "Gateway 5xx ratio", "type": "timeseries",
+    "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 12,
+    "y": 8, "w": 12, "h": 8}, "targets": [{"expr": "sum(rate(traefik_entrypoint_requests_total{entrypoint=\"web\",code=~\"5..\"}[5m]))
+    / clamp_min(sum(rate(traefik_entrypoint_requests_total{entrypoint=\"web\"}[5m])),
+    0.001)", "refId": "A"}]}, {"id": 5, "title": "Gateway p95 seconds", "type": "timeseries",
+    "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 0,
+    "y": 16, "w": 12, "h": 8}, "targets": [{"expr": "histogram_quantile(0.95,sum by(le)(rate(traefik_entrypoint_request_duration_seconds_bucket{entrypoint=\"web\"}[5m])))",
+    "refId": "A"}]}, {"id": 6, "title": "Container CPU cores", "type": "timeseries",
+    "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 12,
+    "y": 16, "w": 12, "h": 8}, "targets": [{"expr": "sum by(pod)(rate(container_cpu_usage_seconds_total{namespace=\"robb-quokka-prod\",container!=\"\",image!=\"\"}[5m]))",
+    "refId": "A"}]}, {"id": 7, "title": "Container memory bytes", "type": "timeseries",
+    "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 0,
+    "y": 24, "w": 12, "h": 8}, "targets": [{"expr": "sum by(pod)(container_memory_working_set_bytes{namespace=\"robb-quokka-prod\",container!=\"\",image!=\"\"})",
+    "refId": "A"}]}, {"id": 8, "title": "Statistics consumer lag", "type": "timeseries",
+    "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 12,
+    "y": 24, "w": 12, "h": 8}, "targets": [{"expr": "kafka_consumergroup_lag{consumergroup=\"statistics-consumer\",topic=\"statistics\"}",
+    "refId": "A"}]}, {"id": 9, "title": "Container restarts", "type": "timeseries",
+    "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 0,
+    "y": 32, "w": 12, "h": 8}, "targets": [{"expr": "kube_pod_container_status_restarts_total{namespace=\"robb-quokka-prod\"}",
+    "refId": "A"}]}]}'

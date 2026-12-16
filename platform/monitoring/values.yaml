@@ -1,0 +1,242 @@
+fullnameOverride: monitoring
+defaultRules:
+  create: false
+nodeExporter:
+  enabled: false
+kubeEtcd:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false
+kubeDns:
+  enabled: false
+coreDns:
+  enabled: false
+kubeApiServer:
+  enabled: false
+kubelet:
+  enabled: true
+grafana:
+  admin:
+    existingSecret: monitoring-grafana
+    userKey: admin-user
+    passwordKey: admin-password
+  defaultDashboardsEnabled: false
+  persistence:
+    enabled: false
+  initChownData:
+    enabled: false
+  rbac:
+    namespaced: true
+  sidecar:
+    dashboards:
+      enabled: true
+      searchNamespace: monitoring
+    datasources:
+      uid: prometheus
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 300m
+      memory: 256Mi
+  testFramework:
+    enabled: false
+prometheusOperator:
+  admissionWebhooks:
+    enabled: false
+  tls:
+    enabled: false
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 300m
+      memory: 192Mi
+kube-state-metrics:
+  collectors:
+  - pods
+  - deployments
+  - statefulsets
+  - persistentvolumeclaims
+  - nodes
+  - namespaces
+  resources:
+    requests:
+      cpu: 25m
+      memory: 32Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+alertmanager:
+  alertmanagerSpec:
+    replicas: 1
+    retention: 6h
+    resources:
+      requests:
+        cpu: 25m
+        memory: 32Mi
+      limits:
+        cpu: 200m
+        memory: 128Mi
+  config:
+    global:
+      resolve_timeout: 1m
+    route:
+      receiver: local-only
+      group_by:
+      - alertname
+      group_wait: 10s
+      group_interval: 1m
+      repeat_interval: 4h
+    receivers:
+    - name: local-only
+prometheus:
+  prometheusSpec:
+    replicas: 1
+    retention: 6h
+    retentionSize: 1GB
+    scrapeInterval: 30s
+    evaluationInterval: 15s
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        cpu: 700m
+        memory: 768Mi
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: standard
+          accessModes:
+          - ReadWriteOnce
+          resources:
+            requests:
+              storage: 2Gi
+    additionalScrapeConfigs:
+    - job_name: traefik
+      static_configs:
+      - targets:
+        - traefik-metrics.traefik.svc.cluster.local:9100
+    - job_name: kafka-exporter
+      static_configs:
+      - targets:
+        - kafka-exporter.monitoring.svc.cluster.local:9308
+    - job_name: shortener-probes
+      metrics_path: /probe
+      params:
+        module:
+        - redirect
+      static_configs:
+      - targets:
+        - http://traefik.traefik.svc.cluster.local/r/5
+      relabel_configs:
+      - source_labels:
+        - __address__
+        target_label: __param_target
+      - source_labels:
+        - __param_target
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox.monitoring.svc.cluster.local:9115
+    - job_name: java-health
+      metrics_path: /probe
+      params:
+        module:
+        - http_ok
+      static_configs:
+      - targets:
+        - http://shortener.robb-quokka-prod.svc.cluster.local:8080/actuator/health
+        - http://statistics.robb-quokka-prod.svc.cluster.local:8080/actuator/health
+      relabel_configs:
+      - source_labels:
+        - __address__
+        target_label: __param_target
+      - source_labels:
+        - __param_target
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox.monitoring.svc.cluster.local:9115
+additionalPrometheusRulesMap:
+  shortener:
+    groups:
+    - name: shortener.operations
+      rules:
+      - alert: SyntheticProbeFailed
+        expr: probe_success{job=~"shortener-probes|java-health"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          owner: assessment-operator
+        annotations:
+          summary: SyntheticProbeFailed
+          description: A synthetic check is failing. Inspect gateway/backend health
+            and recent releases.
+          runbook_url: https://github.com/rigamortus/swisscom-technical-interview/blob/main/docs/monitoring.md
+      - alert: ApplicationDeploymentUnavailable
+        expr: kube_deployment_status_replicas_available{namespace="robb-quokka-prod"}
+          < 1
+        for: 2m
+        labels:
+          severity: critical
+          owner: assessment-operator
+        annotations:
+          summary: ApplicationDeploymentUnavailable
+          description: An application Deployment has no available replica. Inspect
+            pod events and logs.
+          runbook_url: https://github.com/rigamortus/swisscom-technical-interview/blob/main/docs/monitoring.md
+      - alert: StatefulServiceUnavailable
+        expr: kube_statefulset_status_replicas_ready{namespace="robb-quokka-prod"}
+          < 1
+        for: 2m
+        labels:
+          severity: critical
+          owner: assessment-operator
+        annotations:
+          summary: StatefulServiceUnavailable
+          description: A stateful service is unavailable. Check storage and startup
+            logs before restarting.
+          runbook_url: https://github.com/rigamortus/swisscom-technical-interview/blob/main/docs/monitoring.md
+      - alert: ContainerRestarting
+        expr: increase(kube_pod_container_status_restarts_total{namespace="robb-quokka-prod"}[10m])
+          > 2
+        for: 2m
+        labels:
+          severity: warning
+          owner: assessment-operator
+        annotations:
+          summary: ContainerRestarting
+          description: Repeated container restarts. Inspect previous logs, limits,
+            and dependency health.
+          runbook_url: https://github.com/rigamortus/swisscom-technical-interview/blob/main/docs/monitoring.md
+      - alert: StatisticsConsumerLag
+        expr: kafka_consumergroup_lag{consumergroup="statistics-consumer",topic="statistics"}
+          > 10
+        for: 2m
+        labels:
+          severity: warning
+          owner: assessment-operator
+        annotations:
+          summary: StatisticsConsumerLag
+          description: Statistics is falling behind. Check consumer availability and
+            Kafka logs.
+          runbook_url: https://github.com/rigamortus/swisscom-technical-interview/blob/main/docs/monitoring.md
+      - alert: GatewayHighErrorRate
+        expr: sum(rate(traefik_entrypoint_requests_total{entrypoint="web",code=~"5.."}[5m]))
+          / clamp_min(sum(rate(traefik_entrypoint_requests_total{entrypoint="web"}[5m])),
+          0.001) > 0.05
+        for: 2m
+        labels:
+          severity: warning
+          owner: assessment-operator
+        annotations:
+          summary: GatewayHighErrorRate
+          description: Gateway 5xx ratio is above 5%. Inspect backend readiness and
+            logs.
+          runbook_url: https://github.com/rigamortus/swisscom-technical-interview/blob/main/docs/monitoring.md
