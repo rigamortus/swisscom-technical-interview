@@ -60,7 +60,7 @@ spec:
             {{- if eq $name "redirect" }}
             tcpSocket: {port: http}
             {{- else }}
-            httpGet: {path: /actuator/health/readiness, port: {{ default "http" $app.readinessPort }}}
+            httpGet: {path: /actuator/health/readiness, port: http}
             {{- end }}
             periodSeconds: 5
           livenessProbe:
