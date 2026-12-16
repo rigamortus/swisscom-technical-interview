@@ -30,20 +30,12 @@ grafana:
   initChownData:
     enabled: false
   rbac:
-    namespaced: true
+    create: false
   sidecar:
     dashboards:
-      enabled: true
-      searchNamespace: monitoring
+      enabled: false
     datasources:
-      uid: prometheus
-    resources:
-      requests:
-        cpu: 10m
-        memory: 32Mi
-      limits:
-        cpu: 100m
-        memory: 96Mi
+      enabled: false
   resources:
     requests:
       cpu: 50m
@@ -53,6 +45,35 @@ grafana:
       memory: 256Mi
   testFramework:
     enabled: false
+  automountServiceAccountToken: false
+  datasources:
+    datasources.yaml:
+      apiVersion: 1
+      datasources:
+      - name: Prometheus
+        type: prometheus
+        uid: prometheus
+        url: http://monitoring-prometheus:9090
+        access: proxy
+        isDefault: true
+        editable: false
+  dashboardProviders:
+    dashboardproviders.yaml:
+      apiVersion: 1
+      providers:
+      - name: default
+        orgId: 1
+        type: file
+        disableDeletion: false
+        editable: false
+        options:
+          path: /var/lib/grafana/dashboards/default
+  dashboardsConfigMaps:
+    default: shortener-dashboard
+  env:
+    GF_PLUGINS_PREINSTALL_DISABLED: 'true'
+    GF_ANALYTICS_REPORTING_ENABLED: 'false'
+    GF_ANALYTICS_CHECK_FOR_UPDATES: 'false'
 prometheusOperator:
   admissionWebhooks:
     enabled: false
