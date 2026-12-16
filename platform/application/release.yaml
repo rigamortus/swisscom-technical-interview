@@ -5,7 +5,12 @@ metadata:
   namespace: robb-quokka-prod
 spec:
   interval: 5m
-  timeout: 15m
+  timeout: 2m
+  # Controlled failed-rollout exercise; revert this commit after observing failure.
+  values:
+    apps:
+      statistics:
+        readinessPort: 1
   driftDetection:
     mode: enabled
   chart:
