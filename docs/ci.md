@@ -6,7 +6,7 @@
 
 1. **Validate.** Actionlint checks the workflow, Bash checks shell syntax, and Kustomize renders the platform manifests.
 2. **Check source.** Gitleaks scans Git history and fails on a detected secret. Trivy checks deployment configuration and fails on HIGH/CRITICAL findings.
-3. **Build each service.** The [build script](../scripts/build-image.sh) runs the supplied tests and Dockerfiles. CI provides Java 17 and calls the Maven wrapper with `bash`, since the supplied wrapper is not executable. Redirect uses the updated Go builder stage. Java and Go application logic and supplied test code are preserved.
+3. **Build each service.** The [build script](../scripts/build-image.sh) runs the supplied tests and Dockerfiles. Java verification uses a digest-pinned Maven 3.9.9/JDK 17 container, running as the caller with a writable per-service dependency cache. This avoids repeated rate-limited downloads of the wrapper's Maven distribution. Redirect uses the updated Go builder stage. Java and Go application logic, supplied tests, and Maven wrapper files are preserved.
 4. **Check each image.** Trivy scans vulnerabilities and separately scans secrets. HIGH/CRITICAL vulnerabilities and an end-of-life OS block publication. The secret scan includes every severity.
 5. **Keep evidence.** Each image gets a readable vulnerability report, secret report, and native CycloneDX SBOM. Reports remain available even when a check fails.
 6. **Publish only after all checks pass.** A main-branch publishing job loads the already-scanned image and pushes it to GHCR. It saves Docker's native digest JSON and the source revision. It does not rebuild or deploy the image. Flux deployment follows a reviewed change to application image digests once that chart exists.

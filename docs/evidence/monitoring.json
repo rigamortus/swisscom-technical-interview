@@ -1,0 +1,215 @@
+{
+  "checkedAt": "2026-12-16T10:21:51.166101+00:00",
+  "revision": "b7bbd15b2711355534fc506c26c0b30a522f9099",
+  "chart": "kube-prometheus-stack 96.3.0",
+  "readyMonitoringPods": 7,
+  "healthyScrapeTargets": 15,
+  "dashboard": {
+    "uid": "shortener-operations",
+    "panels": [
+      {
+        "title": "Redirect probe",
+        "series": 1,
+        "values": [
+          "1"
+        ]
+      },
+      {
+        "title": "Application availability",
+        "series": 5,
+        "values": [
+          "1",
+          "1",
+          "1",
+          "1",
+          "1"
+        ]
+      },
+      {
+        "title": "Gateway requests / second",
+        "series": 1,
+        "values": [
+          "0.030670260198819962"
+        ]
+      },
+      {
+        "title": "Gateway 5xx ratio",
+        "series": 1,
+        "values": [
+          "0"
+        ]
+      },
+      {
+        "title": "Gateway p95 seconds",
+        "series": 1,
+        "values": [
+          "1.1549999999999998"
+        ]
+      },
+      {
+        "title": "Pod CPU cores",
+        "series": 7,
+        "values": [
+          "0.0003988772034531107",
+          "0.0041355764007098665",
+          "0.008198148925915362",
+          "0.004619830258302546",
+          "0.0031889825577867134",
+          "0.0034815463394995477",
+          "0.021452693553135147"
+        ]
+      },
+      {
+        "title": "Pod working-set bytes",
+        "series": 7,
+        "values": [
+          "5976064",
+          "89300992",
+          "7548928",
+          "294625280",
+          "264843264",
+          "571564032",
+          "370946048"
+        ]
+      },
+      {
+        "title": "Statistics consumer lag",
+        "series": 1,
+        "values": [
+          "0"
+        ]
+      },
+      {
+        "title": "Container restarts",
+        "series": 9,
+        "values": [
+          "1",
+          "1",
+          "0",
+          "1",
+          "0",
+          "0",
+          "1",
+          "0",
+          "0"
+        ]
+      }
+    ]
+  },
+  "alertRules": [
+    {
+      "name": "SyntheticProbeFailed",
+      "health": "ok",
+      "state": "inactive"
+    },
+    {
+      "name": "ApplicationDeploymentUnavailable",
+      "health": "ok",
+      "state": "inactive"
+    },
+    {
+      "name": "StatefulServiceUnavailable",
+      "health": "ok",
+      "state": "inactive"
+    },
+    {
+      "name": "ContainerRestarting",
+      "health": "ok",
+      "state": "inactive"
+    },
+    {
+      "name": "StatisticsConsumerLag",
+      "health": "ok",
+      "state": "inactive"
+    },
+    {
+      "name": "GatewayHighErrorRate",
+      "health": "ok",
+      "state": "inactive"
+    },
+    {
+      "name": "MonitoringTargetDown",
+      "health": "ok",
+      "state": "inactive"
+    }
+  ],
+  "alertDemonstration": {
+    "fixture": "Temporary Probe for an intentionally missing gateway path",
+    "firing": {
+      "prometheus": [
+        {
+          "labels": {
+            "alertname": "SyntheticProbeFailed",
+            "instance": "http://traefik.traefik.svc.cluster.local/monitoring-intentional-404",
+            "job": "shortener-probes",
+            "namespace": "monitoring",
+            "owner": "assessment-operator",
+            "severity": "critical"
+          },
+          "annotations": {
+            "description": "A synthetic check is failing. Inspect gateway/backend health and recent releases.",
+            "runbook_url": "https://github.com/rigamortus/swisscom-technical-interview/blob/main/docs/monitoring.md",
+            "summary": "SyntheticProbeFailed"
+          },
+          "state": "firing",
+          "activeAt": "2026-12-16T09:55:01.269203631Z",
+          "value": "0e+00"
+        }
+      ],
+      "alertmanager": [
+        {
+          "annotations": {
+            "description": "A synthetic check is failing. Inspect gateway/backend health and recent releases.",
+            "runbook_url": "https://github.com/rigamortus/swisscom-technical-interview/blob/main/docs/monitoring.md",
+            "summary": "SyntheticProbeFailed"
+          },
+          "endsAt": "2026-12-16T10:05:01.269Z",
+          "fingerprint": "e4fae140991c8636",
+          "receivers": [
+            {
+              "name": "local-only"
+            }
+          ],
+          "startsAt": "2026-12-16T09:56:01.269Z",
+          "status": {
+            "inhibitedBy": [],
+            "mutedBy": [],
+            "silencedBy": [],
+            "state": "active"
+          },
+          "updatedAt": "2026-12-16T10:01:09.458Z",
+          "generatorURL": "http://monitoring-prometheus.monitoring:9090/graph?g0.expr=probe_success%7Bjob%3D~%22shortener-probes%7Cjava-health%22%7D+%3D%3D+0&g0.tab=1",
+          "labels": {
+            "alertname": "SyntheticProbeFailed",
+            "instance": "http://traefik.traefik.svc.cluster.local/monitoring-intentional-404",
+            "job": "shortener-probes",
+            "namespace": "monitoring",
+            "owner": "assessment-operator",
+            "prometheus": "monitoring/monitoring-prometheus",
+            "severity": "critical"
+          }
+        }
+      ]
+    },
+    "resolved": {
+      "prometheusRulesInactive": true,
+      "alertmanagerActiveAlerts": 0,
+      "temporaryProbeRemoved": true
+    }
+  },
+  "ci": {
+    "conclusion": "success",
+    "url": "https://github.com/rigamortus/swisscom-technical-interview/actions/runs/49772708755"
+  },
+  "localNonrootMavenVerification": {
+    "tests": 9,
+    "failures": 0,
+    "errors": 0
+  },
+  "scope": {
+    "vendorImageVulnerabilityAssessment": false,
+    "applicationLogicChanged": false,
+    "syntheticLink": "/r/5",
+    "syntheticTrafficIncludedInStatistics": true
+  }
+}
