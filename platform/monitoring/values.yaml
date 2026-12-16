@@ -37,6 +37,13 @@ grafana:
       searchNamespace: monitoring
     datasources:
       uid: prometheus
+    resources:
+      requests:
+        cpu: 10m
+        memory: 32Mi
+      limits:
+        cpu: 100m
+        memory: 96Mi
   resources:
     requests:
       cpu: 50m
@@ -58,6 +65,14 @@ prometheusOperator:
     limits:
       cpu: 300m
       memory: 192Mi
+  prometheusConfigReloader:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 32Mi
+      limits:
+        cpu: 100m
+        memory: 64Mi
 kube-state-metrics:
   collectors:
   - pods
@@ -94,6 +109,7 @@ alertmanager:
       group_wait: 10s
       group_interval: 1m
       repeat_interval: 4h
+      routes: []
     receivers:
     - name: local-only
 prometheus:
@@ -239,4 +255,14 @@ additionalPrometheusRulesMap:
           summary: GatewayHighErrorRate
           description: Gateway 5xx ratio is above 5%. Inspect backend readiness and
             logs.
+          runbook_url: https://github.com/rigamortus/swisscom-technical-interview/blob/main/docs/monitoring.md
+      - alert: MonitoringTargetDown
+        expr: up{job=~"shortener-probes|java-health|kafka-exporter|traefik"} == 0
+        for: 1m
+        labels:
+          severity: warning
+          owner: assessment-operator
+        annotations:
+          summary: A monitoring target cannot be scraped
+          description: Check the exporter pod, endpoints, and NetworkPolicy.
           runbook_url: https://github.com/rigamortus/swisscom-technical-interview/blob/main/docs/monitoring.md
