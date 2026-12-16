@@ -19,17 +19,17 @@ data:
     "y": 8, "w": 12, "h": 8}, "targets": [{"expr": "sum(rate(traefik_entrypoint_requests_total{entrypoint=\"web\"}[5m]))",
     "refId": "A"}]}, {"id": 4, "title": "Gateway 5xx ratio", "type": "timeseries",
     "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 12,
-    "y": 8, "w": 12, "h": 8}, "targets": [{"expr": "sum(rate(traefik_entrypoint_requests_total{entrypoint=\"web\",code=~\"5..\"}[5m]))
-    / clamp_min(sum(rate(traefik_entrypoint_requests_total{entrypoint=\"web\"}[5m])),
+    "y": 8, "w": 12, "h": 8}, "targets": [{"expr": "(sum(rate(traefik_entrypoint_requests_total{entrypoint=\"web\",code=~\"5..\"}[5m]))
+    or vector(0)) / clamp_min(sum(rate(traefik_entrypoint_requests_total{entrypoint=\"web\"}[5m])),
     0.001)", "refId": "A"}]}, {"id": 5, "title": "Gateway p95 seconds", "type": "timeseries",
     "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 0,
     "y": 16, "w": 12, "h": 8}, "targets": [{"expr": "histogram_quantile(0.95,sum by(le)(rate(traefik_entrypoint_request_duration_seconds_bucket{entrypoint=\"web\"}[5m])))",
-    "refId": "A"}]}, {"id": 6, "title": "Container CPU cores", "type": "timeseries",
-    "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 12,
-    "y": 16, "w": 12, "h": 8}, "targets": [{"expr": "sum by(pod)(rate(container_cpu_usage_seconds_total{namespace=\"robb-quokka-prod\",container!=\"\",image!=\"\"}[5m]))",
-    "refId": "A"}]}, {"id": 7, "title": "Container memory bytes", "type": "timeseries",
+    "refId": "A"}]}, {"id": 6, "title": "Pod CPU cores", "type": "timeseries", "datasource":
+    {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 12, "y": 16, "w":
+    12, "h": 8}, "targets": [{"expr": "sum by(pod)(rate(container_cpu_usage_seconds_total{namespace=\"robb-quokka-prod\",container=\"\"}[5m]))",
+    "refId": "A"}]}, {"id": 7, "title": "Pod working-set bytes", "type": "timeseries",
     "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 0,
-    "y": 24, "w": 12, "h": 8}, "targets": [{"expr": "sum by(pod)(container_memory_working_set_bytes{namespace=\"robb-quokka-prod\",container!=\"\",image!=\"\"})",
+    "y": 24, "w": 12, "h": 8}, "targets": [{"expr": "sum by(pod)(container_memory_working_set_bytes{namespace=\"robb-quokka-prod\",container=\"\"})",
     "refId": "A"}]}, {"id": 8, "title": "Statistics consumer lag", "type": "timeseries",
     "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 12,
     "y": 24, "w": 12, "h": 8}, "targets": [{"expr": "kafka_consumergroup_lag{consumergroup=\"statistics-consumer\",topic=\"statistics\"}",
