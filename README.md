@@ -29,6 +29,7 @@ For a fresh installation, follow [platform setup](docs/platform.md), then [appli
 Deployment, CI, login/routing, monitoring and rollback are verified. Load and backup/restore demonstrations remain pending.
 
 - [Design and operating plan](docs/design.md)
+- [Step-by-step walkthrough](docs/walkthrough.md)
 - [CI pipeline](docs/ci.md)
 - [Release and rollback](docs/releases.md)
 - [Security fixes](docs/security-fixes.md), [open findings](docs/findings.md) and [exceptions](docs/security-exceptions.md)
